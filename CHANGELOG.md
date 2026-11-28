@@ -10,6 +10,26 @@ et ce projet respecte le [Versioning Sémantique](https://semver.org/lang/fr/).
 
 ---
 
+## [0.7.4] — 2026-11-28
+
+### Changed
+- **admin_phone 1.3.0** (copié à l'identique depuis ha-sdr, SHA-256 `38f74609…8ddf8`) : le
+  capteur « Téléphone admin » publie aussi le marqueur `admin_phone_convention` (entier 1),
+  ce qui permet aux intégrations sœurs de le reconnaître sans liste fermée. Avec une
+  entité notify de l'application mobile, le tag et le son sont de nouveau transmis (envoi
+  au service `notify.mobile_app_*` du même appareil).
+- Les Réparations du domaine `marketplace` sont exclues du rapport, comme celles de `hacs`
+  (le Marketplace de Home Assistant 2026.11 remplace HACS, même bruit « redémarrage requis »).
+- Journal : le repli volontaire sur l'API interne de Sentinel (option `fire_events` coupée)
+  est écrit en INFO au lieu de WARNING.
+- Workflows : `actions/checkout` et `actions/setup-python` en v7 (Node.js 24).
+
+### Added
+- Manifest : clé `categories` (`computers_network.monitoring`) ; `tools/check_manifest.py`
+  (modèle commun SDR) lancé par un test.
+- README : section Installation détaillée (bouton My Home Assistant, HACS, manuel, prérequis).
+- ROADMAP : branchement au Hub SDR, sans échéance.
+
 ## [0.7.3] — 2026-11-21
 
 ### Added

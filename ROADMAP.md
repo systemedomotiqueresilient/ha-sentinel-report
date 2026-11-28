@@ -107,14 +107,29 @@
 
 ## v0.7.3 — Téléphone admin commun SDR ✅
 
-- Module `admin_phone.py` 1.2.0, capteur « Téléphone admin », migration `companion_device`.
+- Module `admin_phone.py` 1.2.0 (1.3.0 depuis la 0.7.4), capteur « Téléphone admin », migration `companion_device`.
 
-## v0.7.4 — Installation & finitions (prochaine version)
+## v0.7.4 — Installation & finitions ✅
 
-- [ ] README : section Installation "HA friendly" (bouton My Home Assistant, étapes HACS
-  dépliées, installation manuelle), dans le style de Sentinel
-- [ ] Workflows : `actions/checkout` en version supérieure (avertissement Node.js)
-- [ ] Manifest : clé `categories` (après vérification des valeurs autorisées)
+- [x] README : section Installation « HA friendly » (bouton My Home Assistant, étapes HACS,
+  installation manuelle, prérequis)
+- [x] Workflows : `actions/checkout` v7 et `actions/setup-python` v7 (runtime Node.js 24)
+- [x] Manifest : clé `categories` (`computers_network.monitoring`), conforme au modèle commun
+  SDR (`tools/check_manifest.py`, lancé par un test)
+- [x] `admin_phone.py` 1.3.0 : marqueur de convention (`admin_phone_convention`), envoi enrichi
+  (tag, son) vers une entité notify de l'app mobile
+- [x] Réparations `marketplace` exclues comme `hacs` (le Marketplace de HA 2026.11 remplace HACS)
+- [x] Journal : un repli voulu sur l'API interne de Sentinel passe de WARNING à INFO
+  (consigne Bug Beacon)
+
+## Hub SDR — brancher Sentinel Report (sans échéance)
+
+- [ ] Intégrer Sentinel Report au Hub SDR (panneau latéral unifié des intégrations SDR,
+  `hub_sdr` dans ha-sdr), sur le modèle de Partition Map, Entity Brief et Package Keeper.
+  Le guide d'intégration est dans le README de ha-sdr. Prévoir : copie du socle à
+  l'identique, descripteur de brique (`config_panel` à False, car l'intégration a un
+  options flow), page « Rapport » (état, compteurs, dernier rapport), traductions
+  `issues.hub_sdr_grouping`. À lancer sur le feu vert de Mathieu.
 
 ## v1.0.0 — Publication HACS
 

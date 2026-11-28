@@ -1,4 +1,4 @@
-"""Tests de l'intégration du module commun admin_phone.py (0.7.3).
+"""Tests de l'intégration du module commun admin_phone.py (0.7.3, module 1.3.0 depuis la 0.7.4).
 
 Le module est copié À L'IDENTIQUE depuis le dépôt ha-sdr : un test vérifie sa
 version et son SHA-256. Les tests couvrent ensuite le capteur « Téléphone admin »,
@@ -8,6 +8,7 @@ via async_notify_admin. Pas de fixture `hass` : des mocks, comme les autres test
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
@@ -40,10 +41,11 @@ from custom_components.sentinel_report.const import (
 from custom_components.sentinel_report.sensor import AdminPhoneSensor
 
 TARGET = admin_phone.CONF_ADMIN_NOTIFY_TARGET
+MANIFEST = Path(admin_phone.__file__).parent / "manifest.json"
 PHONE = "notify.mobile_app_pixel_9"
 
-# SHA-256 du admin_phone.py 1.2.0 publié dans ha-sdr (commit 77a8992).
-REFERENCE_SHA256 = "1d720150ff1c709547018236afcb1c555e630c504be0c34b20fe0b79ed80545b"
+# SHA-256 du admin_phone.py 1.3.0 publié dans ha-sdr (commit bdbe0ec).
+REFERENCE_SHA256 = "38f74609b319ceb0c56395ff13454d8bbdc72246b1dc02bcf6ad4babf768ddf8"
 
 
 def _entry(data=None, options=None, minor_version=1, version=1, entry_id="abc123"):
@@ -66,7 +68,7 @@ def _hass_for_update():
 
 def test_module_is_the_reference_copy():
     path = Path(admin_phone.__file__)
-    assert admin_phone.MODULE_VERSION == "1.2.0"
+    assert admin_phone.MODULE_VERSION == "1.3.0"
     assert hashlib.sha256(path.read_bytes()).hexdigest() == REFERENCE_SHA256
 
 
@@ -86,7 +88,10 @@ def test_sensor_follows_the_convention():
     assert sensor.unique_id == "e1_admin_notify_target"
     assert sensor.entity_category == EntityCategory.DIAGNOSTIC
     assert sensor.native_value == PHONE
-    assert sensor.extra_state_attributes == {"notify_service": PHONE}
+    assert sensor.extra_state_attributes == {
+        "notify_service": PHONE,
+        "admin_phone_convention": 1,
+    }
     assert sensor.translation_key == "admin_notify_target"
 
 
@@ -94,7 +99,8 @@ def test_sensor_without_target_is_none_not_a_string():
     for data in ({}, {TARGET: None}, {TARGET: ""}, {TARGET: "unknown"}):
         sensor = AdminPhoneSensor(_entry(data=data))
         assert sensor.native_value is None
-        assert sensor.extra_state_attributes == {"notify_service": None}
+        assert sensor.extra_state_attributes["notify_service"] is None
+        assert sensor.extra_state_attributes["admin_phone_convention"] == 1
 
 
 def test_sensor_accepts_a_notify_entity():
@@ -417,3 +423,18 @@ async def test_no_target_means_no_notification(target):
          patch("custom_components.sentinel_report.async_dispatcher_send"):
         await _do_generate(hass, "/tmp/sentinel_report_test.txt", opts)
     send.assert_not_called()
+
+
+# ── Reconnaissance ouverte (admin_phone 1.3.0) ───────────────────────────────
+
+def test_convention_marker_is_the_integer_one():
+    marker = AdminPhoneSensor(_entry(data={TARGET: PHONE})).extra_state_attributes[
+        admin_phone.ATTR_CONVENTION
+    ]
+    assert marker == admin_phone.CONVENTION_VERSION == 1
+    assert type(marker) is int
+
+
+def test_manifest_declares_the_sdr_codeowner():
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    assert admin_phone.SDR_CODEOWNER in manifest["codeowners"]

@@ -429,7 +429,9 @@ async def async_setup(
         if reason == _REASON_NOT_CONFIGURED:
             _LOGGER.debug("collecteur sentinel : %s — aucune donnée Sentinel.", reason)
         else:
-            _LOGGER.warning(
+            # INFO et non WARNING : réglage voulu par l'utilisateur (fire_events coupé),
+            # pas un défaut à signaler (Bug Beacon transforme chaque WARNING en réparation).
+            _LOGGER.info(
                 "collecteur sentinel : %s — repli sur hass.data['sentinel'] "
                 "(API non officielle de Sentinel, sans garantie de stabilité).",
                 reason,

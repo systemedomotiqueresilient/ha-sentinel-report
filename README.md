@@ -4,7 +4,7 @@
 > dans un fichier texte unique, sans modifier leur code source.
 
 [![CI](https://github.com/systemedomotiqueresilient/ha-sentinel-report/actions/workflows/ci.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-sentinel-report/actions)
-[![Version](https://img.shields.io/badge/version-0.7.3-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-0.7.4-blue)](VERSION)
 [![HA](https://img.shields.io/badge/Home%20Assistant-2025.1%2B-brightgreen)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
@@ -64,7 +64,7 @@ Sentinel et Spook ne sont jamais modifiés — lecture seule uniquement.
 ```
 ==========================================
   HA SENTINEL REPORT
-  Version : 0.7.3
+  Version : 0.7.4
   Generated: 2026-08-31 07:30:00
 ==========================================
 
@@ -104,9 +104,22 @@ Sentinel et Spook ne sont jamais modifiés — lecture seule uniquement.
 
 ## Installation
 
-### 1. Copier le dossier
+**Prérequis** : Home Assistant 2025.1 ou plus récent, et l'intégration
+[Sentinel](https://github.com/GuiPoM/ha-sentinel) déjà installée (Sentinel Report ne se
+charge pas sans elle). [Spook](https://github.com/frenck/spook) est facultatif.
 
-Copier **un seul dossier** dans `/config/custom_components/` :
+### 1. Installer les fichiers
+
+**Avec HACS (dépôt personnalisé)** :
+
+[![Ouvrir mon Home Assistant et ajouter ce dépôt.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-sentinel-report&category=integration)
+
+1. Dans HACS, menu ⋮ → **Dépôts personnalisés**.
+2. Adresse : `https://github.com/systemedomotiqueresilient/ha-sentinel-report`, type
+   **Intégration**, puis **Ajouter**.
+3. Ouvrir **Sentinel Report** et cliquer sur **Télécharger**.
+
+**À la main** : copier **un seul dossier** dans `/config/custom_components/` :
 
 ```
 /config/custom_components/sentinel_report/
@@ -119,6 +132,8 @@ Copier **un seul dossier** dans `/config/custom_components/` :
 **Paramètres → Appareils et services → Ajouter une intégration → Sentinel Report**
 
 Renseigner le dossier de destination, le nom du fichier, et les options souhaitées.
+Le champ **Téléphone admin** est prérempli avec le téléphone déjà choisi dans une autre
+intégration SDR ; il peut rester vide.
 Le dossier sera automatiquement ajouté à `allowlist_external_dirs`.
 Les collecteurs Sentinel et Spook sont initialisés automatiquement.
 

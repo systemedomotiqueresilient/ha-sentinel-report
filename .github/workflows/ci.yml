@@ -11,8 +11,8 @@ jobs:
     name: Lint Python
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install ruff
@@ -22,8 +22,8 @@ jobs:
     name: Tests unitaires
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Installer les dépendances de test
@@ -39,7 +39,7 @@ jobs:
     name: Cohérence des versions
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Vérifier VERSION et manifests
         run: |
           VERSION=$(cat VERSION | tr -d '[:space:]')
@@ -59,7 +59,7 @@ jobs:
     name: Validation YAML
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: pip install yamllint
       - run: |
           yamllint -d "{extends: relaxed, rules: {line-length: {max: 120}}}" \
@@ -70,7 +70,7 @@ jobs:
     name: Cohérence des traductions
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Vérifier fr.json et en.json
         run: |
           python3 - << 'EOF'

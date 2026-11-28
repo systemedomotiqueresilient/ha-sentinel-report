@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "sentinel_report"
-VERSION = "0.7.3"
+VERSION = "0.7.4"
 
 # Clés hass.data
 DATA_KEY_SENTINEL = "sentinel_report_sentinel_data"
@@ -73,12 +73,14 @@ COMPANION_ALERT_OPTIONS = [
 
 # Domaines HA Core exclus des HA Repairs
 # - spook    : géré par son propre collecteur
-# - hacs     : restart_required une par composant — bruit
+# - hacs, marketplace : restart_required une par composant — bruit (le Marketplace de
+#   HA 2026.11 remplace HACS : même traitement)
 # - hassio   : issues Supervisor sans traduction utile — bruit
 # - automation, script, lovelace, blueprint : déjà couverts par Spook
 HA_REPAIRS_EXCLUDED_DOMAINS = {
     "spook",
     "hacs",
+    "marketplace",
     "hassio",
     "automation",
     "script",

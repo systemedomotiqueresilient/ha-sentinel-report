@@ -25,8 +25,8 @@ from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from .admin_phone import (
     ADMIN_TARGET_SUFFIX,
-    ATTR_NOTIFY_SERVICE,
     CONF_ADMIN_NOTIFY_TARGET,
+    admin_sensor_attributes,
     normalize_target,
 )
 from .const import DOMAIN, VERSION
@@ -158,5 +158,5 @@ class AdminPhoneSensor(SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Attribut lu par les intégrations sœurs."""
-        return {ATTR_NOTIFY_SERVICE: self._target}
+        """Attributs lus par les intégrations sœurs (cible et marqueur de convention)."""
+        return admin_sensor_attributes(self._target)
