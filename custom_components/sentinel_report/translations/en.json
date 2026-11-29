@@ -10,6 +10,7 @@
           "include_warnings": "Include Sentinel warnings",
           "keep_history": "Archive reports with problems (timestamped)",
           "include_ha_repairs": "Include HA Repairs (native HA deprecated warnings)",
+          "mask_sensitive": "Mask personal data (e-mails, IPs, MACs, GPS, phone numbers, tokens)",
           "notify": "Send a HA notification when problems are detected",
           "notify_threshold": "HA notification threshold",
           "purge_mode": "History purge mode",
@@ -26,7 +27,8 @@
           "purge_keep_days": "Used when mode is 'Keep X days'. Between 1 and 365.",
           "stability_delay": "Delay without changes before automatic report generation. Between 60 and 3600 seconds.",
           "admin_notify_target": "notify.mobile_app_… service or notify entity of the mobile app. Pre-filled with the phone already chosen in another SDR integration. Leave empty to disable phone notifications.",
-          "companion_alerts": "Events triggering a push notification."
+          "companion_alerts": "Events triggering a push notification.",
+          "mask_sensitive": "Replaced with [e-mail masqué], [IP masquée]… in the report, the archives and the notifications. Recommended: Sentinel item names can contain an e-mail address."
         }
       }
     },
@@ -52,6 +54,7 @@
           "include_warnings": "Include Sentinel warnings",
           "keep_history": "Archive reports with problems (timestamped)",
           "include_ha_repairs": "Include HA Repairs (native HA deprecated warnings)",
+          "mask_sensitive": "Mask personal data (e-mails, IPs, MACs, GPS, phone numbers, tokens)",
           "notify": "Send a HA notification when problems are detected",
           "notify_threshold": "HA notification threshold",
           "purge_mode": "History purge mode",
@@ -62,7 +65,8 @@
           "companion_alerts": "Companion app alert types"
         },
         "data_description": {
-          "admin_notify_target": "notify.mobile_app_… service or notify entity of the mobile app. Pre-filled with the phone already chosen in another SDR integration. Leave empty to disable phone notifications."
+          "admin_notify_target": "notify.mobile_app_… service or notify entity of the mobile app. Pre-filled with the phone already chosen in another SDR integration. Leave empty to disable phone notifications.",
+          "mask_sensitive": "Replaced with [e-mail masqué], [IP masquée]… in the report, the archives and the notifications. Recommended: Sentinel item names can contain an e-mail address."
         }
       }
     },

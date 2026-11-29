@@ -10,6 +10,21 @@ et ce projet respecte le [Versioning Sémantique](https://semver.org/lang/fr/).
 
 ---
 
+## [0.7.5] — 2026-11-29
+
+### Added
+- **Masquage des données personnelles et des secrets** (option « Masquer les données
+  personnelles », activée par défaut). Sentinel nomme certains éléments d'après le titre du
+  compte surveillé, qui peut être une adresse e-mail : le rapport, ses archives et les
+  notifications la recopiaient telle quelle. Tout passe maintenant par un seul module
+  (`masking.py`) avant l'écriture. Masqués : adresses e-mail, URL avec identifiants,
+  jetons et clés d'API (JWT, jetons GitHub, `Bearer`, `token=…`, `password: …`), adresses
+  IPv4 et IPv6, adresses MAC et identifiants de 6 à 8 octets, coordonnées GPS, numéros de
+  téléphone. Jamais masqués : adresses Zigbee `0x…`, identifiants de registre, noms
+  d'entités et d'appareils, dates et versions (un rapport réel de test sort inchangé).
+- Le nom d'un élément cité dans une notification du téléphone admin (échec de restart,
+  incident résolu) est masqué de la même façon.
+
 ## [0.7.4] — 2026-11-28
 
 ### Changed

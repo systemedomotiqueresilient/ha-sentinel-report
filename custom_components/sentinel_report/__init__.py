@@ -36,6 +36,7 @@ from .const import (
     CONF_INCLUDE_HA_REPAIRS,
     CONF_INCLUDE_WARNINGS,
     CONF_KEEP_HISTORY,
+    CONF_MASK_SENSITIVE,
     CONF_NOTIFY,
     CONF_NOTIFY_THRESHOLD,
     CONF_PURGE_KEEP_DAYS,
@@ -57,6 +58,7 @@ from .const import (
     DEFAULT_INCLUDE_HA_REPAIRS,
     DEFAULT_INCLUDE_WARNINGS,
     DEFAULT_KEEP_HISTORY,
+    DEFAULT_MASK_SENSITIVE,
     DEFAULT_NOTIFY,
     DEFAULT_NOTIFY_THRESHOLD,
     DEFAULT_PURGE_KEEP_DAYS,
@@ -70,6 +72,7 @@ from .const import (
     STARTUP_SETTLE_DELAY,
     VERSION,
 )
+from .masking import mask_text
 from .reporter import generate_report, purge_history, write_history, write_report
 from .sensor import SIGNAL_REPORT_UPDATED
 
@@ -86,6 +89,7 @@ CONFIG_SCHEMA = vol.Schema(
                 vol.Optional(CONF_INCLUDE_WARNINGS, default=DEFAULT_INCLUDE_WARNINGS): cv.boolean,
                 vol.Optional(CONF_KEEP_HISTORY, default=DEFAULT_KEEP_HISTORY): cv.boolean,
                 vol.Optional(CONF_INCLUDE_HA_REPAIRS, default=DEFAULT_INCLUDE_HA_REPAIRS): cv.boolean,
+                vol.Optional(CONF_MASK_SENSITIVE, default=DEFAULT_MASK_SENSITIVE): cv.boolean,
                 vol.Optional(CONF_NOTIFY, default=DEFAULT_NOTIFY): cv.boolean,
                 vol.Optional(CONF_NOTIFY_THRESHOLD, default=DEFAULT_NOTIFY_THRESHOLD): cv.string,
                 vol.Optional(CONF_PURGE_MODE, default=DEFAULT_PURGE_MODE): cv.string,
@@ -183,6 +187,7 @@ def _extract_conf(conf: dict) -> dict:
         "include_warnings":  bool(conf.get(CONF_INCLUDE_WARNINGS, DEFAULT_INCLUDE_WARNINGS)),
         "keep_history":      bool(conf.get(CONF_KEEP_HISTORY, DEFAULT_KEEP_HISTORY)),
         "include_ha_repairs":bool(conf.get(CONF_INCLUDE_HA_REPAIRS, DEFAULT_INCLUDE_HA_REPAIRS)),
+        "mask_sensitive":    bool(conf.get(CONF_MASK_SENSITIVE, DEFAULT_MASK_SENSITIVE)),
         "notify":            bool(conf.get(CONF_NOTIFY, DEFAULT_NOTIFY)),
         "notify_threshold":  str(conf.get(CONF_NOTIFY_THRESHOLD, DEFAULT_NOTIFY_THRESHOLD)),
         "purge_mode":        str(conf.get(CONF_PURGE_MODE, DEFAULT_PURGE_MODE)),
@@ -363,6 +368,15 @@ async def _do_generate(
         sentinel_items, spook_issues, ha_repairs, resolved_incidents,
         include_warnings, generated_at, _is_initializing(hass),
     )
+    mask = bool(opts.get("mask_sensitive", DEFAULT_MASK_SENSITIVE))
+    if mask:
+        # Un seul point de masquage : le fichier, l'archive et tout ce qui en dérive.
+        content = mask_text(content)
+        if stability_context and stability_context.get("name"):
+            stability_context = {
+                **stability_context,
+                "name": mask_text(str(stability_context["name"])),
+            }
 
     try:
         await hass.async_add_executor_job(write_report, full_path, content)

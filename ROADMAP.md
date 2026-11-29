@@ -122,6 +122,11 @@
 - [x] Journal : un repli voulu sur l'API interne de Sentinel passe de WARNING à INFO
   (consigne Bug Beacon)
 
+## v0.7.5 — Masquage des données sensibles ✅
+
+- [x] E-mails, IP, MAC, GPS, téléphones, jetons et URL avec identifiants masqués avant le
+  rapport, les archives et les notifications (option, activée par défaut)
+
 ## Hub SDR — brancher Sentinel Report (sans échéance)
 
 - [ ] Intégrer Sentinel Report au Hub SDR (panneau latéral unifié des intégrations SDR,

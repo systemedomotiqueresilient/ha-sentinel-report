@@ -23,6 +23,7 @@ from .const import (
     CONF_INCLUDE_HA_REPAIRS,
     CONF_INCLUDE_WARNINGS,
     CONF_KEEP_HISTORY,
+    CONF_MASK_SENSITIVE,
     CONF_NOTIFY,
     CONF_NOTIFY_THRESHOLD,
     CONF_PURGE_KEEP_DAYS,
@@ -36,6 +37,7 @@ from .const import (
     DEFAULT_INCLUDE_HA_REPAIRS,
     DEFAULT_INCLUDE_WARNINGS,
     DEFAULT_KEEP_HISTORY,
+    DEFAULT_MASK_SENSITIVE,
     DEFAULT_NOTIFY,
     DEFAULT_NOTIFY_THRESHOLD,
     DEFAULT_PURGE_KEEP_DAYS,
@@ -131,6 +133,11 @@ def _build_schema(
             vol.Required(
                 CONF_INCLUDE_HA_REPAIRS,
                 default=current.get(CONF_INCLUDE_HA_REPAIRS, DEFAULT_INCLUDE_HA_REPAIRS),
+            ): selector.selector({"boolean": {}}),
+
+            vol.Required(
+                CONF_MASK_SENSITIVE,
+                default=current.get(CONF_MASK_SENSITIVE, DEFAULT_MASK_SENSITIVE),
             ): selector.selector({"boolean": {}}),
 
             vol.Required(

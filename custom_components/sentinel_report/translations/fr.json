@@ -10,6 +10,7 @@
           "include_warnings": "Inclure les warnings Sentinel",
           "keep_history": "Archiver les rapports avec problèmes (horodatés)",
           "include_ha_repairs": "Inclure les HA Repairs (deprecated warnings natifs HA)",
+          "mask_sensitive": "Masquer les données personnelles (e-mails, IP, MAC, GPS, téléphones, jetons)",
           "notify": "Envoyer une notification HA en cas de problèmes",
           "notify_threshold": "Seuil de notification HA",
           "purge_mode": "Mode de purge de l'historique",
@@ -26,7 +27,8 @@
           "purge_keep_days": "Utilisé si le mode est 'Conserver X jours'. Entre 1 et 365.",
           "stability_delay": "Délai sans changement avant génération automatique. Entre 60 et 3600 secondes.",
           "admin_notify_target": "Service notify.mobile_app_… ou entité notify de l'application mobile. Prérempli avec le téléphone déjà choisi dans une autre intégration SDR. Laisser vide pour désactiver les notifications sur le téléphone.",
-          "companion_alerts": "Événements déclenchant une notification push."
+          "companion_alerts": "Événements déclenchant une notification push.",
+          "mask_sensitive": "Remplace par [e-mail masqué], [IP masquée]… dans le rapport, les archives et les notifications. Recommandé : les noms d'éléments Sentinel peuvent contenir une adresse e-mail."
         }
       }
     },
@@ -52,6 +54,7 @@
           "include_warnings": "Inclure les warnings Sentinel",
           "keep_history": "Archiver les rapports avec problèmes (horodatés)",
           "include_ha_repairs": "Inclure les HA Repairs (deprecated warnings natifs HA)",
+          "mask_sensitive": "Masquer les données personnelles (e-mails, IP, MAC, GPS, téléphones, jetons)",
           "notify": "Envoyer une notification HA en cas de problèmes",
           "notify_threshold": "Seuil de notification HA",
           "purge_mode": "Mode de purge de l'historique",
@@ -62,7 +65,8 @@
           "companion_alerts": "Types d'alertes companion app"
         },
         "data_description": {
-          "admin_notify_target": "Service notify.mobile_app_… ou entité notify de l'application mobile. Prérempli avec le téléphone déjà choisi dans une autre intégration SDR. Laisser vide pour désactiver les notifications sur le téléphone."
+          "admin_notify_target": "Service notify.mobile_app_… ou entité notify de l'application mobile. Prérempli avec le téléphone déjà choisi dans une autre intégration SDR. Laisser vide pour désactiver les notifications sur le téléphone.",
+          "mask_sensitive": "Remplace par [e-mail masqué], [IP masquée]… dans le rapport, les archives et les notifications. Recommandé : les noms d'éléments Sentinel peuvent contenir une adresse e-mail."
         }
       }
     },

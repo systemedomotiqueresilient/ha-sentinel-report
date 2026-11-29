@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "sentinel_report"
-VERSION = "0.7.4"
+VERSION = "0.7.5"
 
 # Clés hass.data
 DATA_KEY_SENTINEL = "sentinel_report_sentinel_data"
@@ -23,6 +23,7 @@ CONF_REPORT_FILE = "report_file"
 CONF_INCLUDE_WARNINGS = "include_warnings"
 CONF_KEEP_HISTORY = "keep_history"
 CONF_INCLUDE_HA_REPAIRS = "include_ha_repairs"
+CONF_MASK_SENSITIVE = "mask_sensitive"
 
 # Options config flow — notifications HA persistantes
 CONF_NOTIFY = "notify"
@@ -47,6 +48,7 @@ CONF_COMPANION_ALERTS = "companion_alerts"   # liste de types d'alertes
 DEFAULT_INCLUDE_WARNINGS = True
 DEFAULT_KEEP_HISTORY = True
 DEFAULT_INCLUDE_HA_REPAIRS = True
+DEFAULT_MASK_SENSITIVE = True
 DEFAULT_NOTIFY = False
 DEFAULT_NOTIFY_THRESHOLD = "errors_only"
 DEFAULT_PURGE_MODE = "keep_files"

@@ -4,7 +4,7 @@
 > dans un fichier texte unique, sans modifier leur code source.
 
 [![CI](https://github.com/systemedomotiqueresilient/ha-sentinel-report/actions/workflows/ci.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-sentinel-report/actions)
-[![Version](https://img.shields.io/badge/version-0.7.4-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-0.7.5-blue)](VERSION)
 [![HA](https://img.shields.io/badge/Home%20Assistant-2025.1%2B-brightgreen)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
@@ -47,6 +47,7 @@ Sentinel et Spook ne sont jamais modifiés — lecture seule uniquement.
 - 📄 Rapport texte unifié Sentinel + Spook dans `/share/sentinel_report.txt`
 - 🕒 Génération automatique au démarrage de HA + service manuel `sentinel_report.generate`
 - 📦 Archivage horodaté des rapports contenant des problèmes (`sentinel_report_history/`)
+- 🔒 **Données personnelles masquées** : les noms d'éléments Sentinel peuvent contenir une adresse e-mail ; e-mails, IP, MAC, coordonnées GPS, téléphones, jetons et URL avec identifiants sont remplacés avant l'écriture du rapport (désactivable)
 - 🛡️ **HA Repairs** : détection des deprecated warnings natifs HA (cassants dans une future version)
 - 🧹 Purge automatique de l'historique (N fichiers ou X jours) + service `sentinel_report.purge_history`
 - 🔔 Notification HA persistante optionnelle en cas de problèmes détectés
@@ -64,7 +65,7 @@ Sentinel et Spook ne sont jamais modifiés — lecture seule uniquement.
 ```
 ==========================================
   HA SENTINEL REPORT
-  Version : 0.7.4
+  Version : 0.7.5
   Generated: 2026-08-31 07:30:00
 ==========================================
 
@@ -148,6 +149,7 @@ Les collecteurs Sentinel et Spook sont initialisés automatiquement.
 | Inclure les warnings | Warnings Sentinel dans le rapport | ✅ |
 | Archiver les rapports | Copies horodatées si problèmes détectés | ✅ |
 | HA Repairs | Inclure les deprecated warnings natifs HA | ✅ |
+| Masquer les données personnelles | E-mails, adresses IP et MAC, GPS, téléphones, jetons : remplacés par `[… masqué]` dans le rapport, les archives et les notifications | ✅ |
 | Mode de purge | `disabled` / `keep_files` / `keep_days` | `keep_files` |
 | Nombre de fichiers | Fichiers à conserver (mode `keep_files`) | `30` |
 | Nombre de jours | Jours à conserver (mode `keep_days`) | `30` |
