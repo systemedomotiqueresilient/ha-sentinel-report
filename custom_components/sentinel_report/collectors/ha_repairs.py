@@ -14,7 +14,7 @@ import re
 from datetime import datetime
 from typing import Any
 
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CoreState, HomeAssistant, callback
 
 from ..const import DATA_KEY_HA_REPAIRS, HA_REPAIRS_EXCLUDED_DOMAINS
 
@@ -27,6 +27,9 @@ _SEVERITY_MAP = {
     "warning":  "warning",
     "warn":     "warning",
 }
+
+
+_UNSUB_KEY = "sentinel_report_ha_repairs_unsubs"
 
 
 def _normalize_severity(severity: Any) -> str:
@@ -158,13 +161,27 @@ async def async_setup(hass: HomeAssistant) -> None:
             len(hass.data[DATA_KEY_HA_REPAIRS]),
         )
 
+    # Un rechargement de l'entrée (changement d'options) ne ré-émet pas
+    # homeassistant_started : on se désabonne de l'instance précédente et, si HA
+    # tourne déjà, on collecte tout de suite.
+    for unsub in hass.data.pop(_UNSUB_KEY, []):
+        unsub()
+    unsubs: list = []
+    hass.data[_UNSUB_KEY] = unsubs
+
     @callback
     def _on_registry_updated(event: Any) -> None:
         hass.async_create_task(_refresh())
 
-    async def _on_started(_event: Any) -> None:
+    async def _start() -> None:
         await _refresh()
-        hass.bus.async_listen("repairs_issue_registry_updated", _on_registry_updated)
+        unsubs.append(hass.bus.async_listen("repairs_issue_registry_updated", _on_registry_updated))
 
-    hass.bus.async_listen_once("homeassistant_started", _on_started)
+    async def _on_started(_event: Any) -> None:
+        await _start()
+
+    if hass.state == CoreState.running:
+        await _start()
+    else:
+        unsubs.append(hass.bus.async_listen_once("homeassistant_started", _on_started))
     _LOGGER.info("collecteur ha_repairs : initialisé.")

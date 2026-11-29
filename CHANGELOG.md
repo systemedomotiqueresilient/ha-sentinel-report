@@ -10,6 +10,20 @@ et ce projet respecte le [Versioning Sémantique](https://semver.org/lang/fr/).
 
 ---
 
+## [0.7.7] — 2026-11-29
+
+### Fixed
+- **Rapport sans Spook ni Réparations HA après un changement d'options** : lorsque
+  l'intégration se rechargeait alors que Home Assistant tournait déjà, les collecteurs
+  Spook et Réparations HA attendaient un `homeassistant_started` qui ne revient jamais.
+  Ils restaient vides et le rapport affichait à tort « No Spook issues detected » et
+  « No HA deprecation issues detected ». Ils collectent désormais tout de suite quand
+  Home Assistant est déjà démarré, comme le collecteur Sentinel.
+- Les abonnements des collecteurs au registre des réparations sont retirés au
+  rechargement au lieu de s'empiler.
+
+---
+
 ## [0.7.6] — 2026-11-29
 
 ### Added
