@@ -10,6 +10,30 @@ et ce projet respecte le [Versioning Sémantique](https://semver.org/lang/fr/).
 
 ---
 
+## [0.7.6] — 2026-11-29
+
+### Added
+- **Hub SDR** : Sentinel Report s'inscrit dans le panneau latéral unique des intégrations
+  SDR (socle `hub_sdr/` 0.3.0, copié à l'identique depuis ha-sdr ; empreintes SHA-256
+  vérifiées par des tests). Une page « Rapport », réservée aux administrateurs : compteurs
+  (erreurs et avertissements Sentinel, Spook, Réparations HA, total), heure du dernier
+  rapport, texte du rapport (déjà masqué si l'option est active), bouton « Générer
+  maintenant » (même action que `sentinel_report.generate`) et « Copier le rapport ».
+  Le hub reçoit aussi l'état de l'intégration (ok, à examiner, erreur) et les compléments :
+  Sentinel (requis) et Spook (facultatif). Le panneau n'est jamais bâti avec du balisage :
+  tout passe par `textContent`.
+- Commandes WebSocket `sentinel_report/hub_status`, `sentinel_report/report` et
+  `sentinel_report/generate`, toutes réservées aux administrateurs.
+- Seule la copie en mémoire du dernier rapport sert la page : rien n'est relu ni envoyé
+  ailleurs, et aucune donnée de plus n'est écrite sur le disque.
+
+### Changed
+- Manifest : dépendances `http` et `websocket_api`, après-dépendances `frontend` et
+  `repairs` (prérequis du hub). Traductions : bloc `issues.hub_sdr_grouping` (réparation
+  de regroupement du hub, textes fournis par le socle).
+- Avec une seule intégration SDR, son entrée de menu garde son nom ; dès qu'une deuxième
+  est installée, une réparation propose le regroupement (rien ne change avant validation).
+
 ## [0.7.5] — 2026-11-29
 
 ### Added

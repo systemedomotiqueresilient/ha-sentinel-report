@@ -1,0 +1,89 @@
+<!doctype html>
+<!--
+  Hub SDR (socle hub_sdr) : page de redirection vers l'application Companion.
+  Ouverte par le QR code des Réglages du hub. Page statique, sans données de
+  l'installation, sans ressource externe. iPhone ou iPad : App Store ; Android :
+  choix entre Play Store et F-Droid ; autre appareil : les trois liens.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Home Assistant Companion</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, Roboto, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; padding: 24px 16px;
+    line-height: 1.45; background: Canvas; color: CanvasText; }
+  main { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 8px; }
+  p.sub { opacity: .75; margin: 0 0 20px; }
+  a.choice { display: block; text-decoration: none; color: inherit; border: 1px solid rgba(127, 127, 127, .4);
+    border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; }
+  a.choice strong { display: block; font-size: 17px; font-weight: 500; color: #03a9f4; margin-bottom: 4px; }
+  a.choice span { font-size: 14px; opacity: .8; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+  <a class="choice" id="ios" href="https://apps.apple.com/app/id1099568401">
+    <strong data-t="ios"></strong><span data-t="iosHint"></span>
+  </a>
+  <a class="choice" id="play" href="https://play.google.com/store/apps/details?id=io.homeassistant.companion.android">
+    <strong data-t="play"></strong><span data-t="playHint"></span>
+  </a>
+  <a class="choice" id="fdroid" href="https://f-droid.org/packages/io.homeassistant.companion.android.minimal/">
+    <strong data-t="fdroid"></strong><span data-t="fdroidHint"></span>
+  </a>
+</main>
+<script>
+  (function () {
+    var TXT = {
+      fr: {
+        title: "Application Home Assistant",
+        sub: "L'application Companion relie ce téléphone à Home Assistant et lui permet de recevoir les notifications.",
+        subAndroid: "Deux versions existent pour Android. Choisissez celle qui vous convient.",
+        ios: "App Store",
+        iosHint: "Pour iPhone et iPad.",
+        play: "Google Play",
+        playHint: "Version complète : notifications et position, par les services de Google.",
+        fdroid: "F-Droid",
+        fdroidHint: "Version « minimal », sans les services de Google. D'après sa fiche F-Droid, elle n'a ni suivi de position ni notifications push : les alertes envoyées au téléphone admin peuvent ne pas arriver."
+      },
+      en: {
+        title: "Home Assistant app",
+        sub: "The Companion app links this phone to Home Assistant and lets it receive notifications.",
+        subAndroid: "Two versions exist for Android. Choose the one that suits you.",
+        ios: "App Store",
+        iosHint: "For iPhone and iPad.",
+        play: "Google Play",
+        playHint: "Full version: notifications and location, through Google services.",
+        fdroid: "F-Droid",
+        fdroidHint: "“Minimal” version, without Google services. According to its F-Droid listing, it has no location tracking and no push notifications: alerts sent to the admin phone may not arrive."
+      }
+    };
+    var lang = String(navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+    var t = TXT[lang];
+    document.documentElement.lang = lang;
+    var ua = navigator.userAgent || "";
+    var isApple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/.test(ua);
+    var nodes = document.querySelectorAll("[data-t]");
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute("data-t");
+      nodes[i].textContent = key === "sub" && isAndroid ? t.subAndroid : t[key];
+    }
+    if (isApple) {
+      document.getElementById("play").hidden = true;
+      document.getElementById("fdroid").hidden = true;
+      window.location.replace(document.getElementById("ios").href);
+    } else if (isAndroid) {
+      document.getElementById("ios").hidden = true;
+    }
+  })();
+</script>
+</body>
+</html>

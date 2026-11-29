@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "sentinel_report"
-VERSION = "0.7.5"
+VERSION = "0.7.6"
 
 # Clés hass.data
 DATA_KEY_SENTINEL = "sentinel_report_sentinel_data"
@@ -10,6 +10,7 @@ DATA_KEY_SPOOK = "sentinel_report_spook_data"
 DATA_KEY_HA_REPAIRS = "sentinel_report_ha_repairs_data"
 DATA_KEY_STABILITY = "sentinel_report_stability_data"
 DATA_KEY_RESOLVED = "sentinel_report_resolved_data"
+DATA_KEY_LAST_REPORT = "sentinel_report_last_report"  # dernier rapport (texte et compteurs)
 DATA_KEY_STARTED = "sentinel_report_started_at"  # time.monotonic() de homeassistant_started
 
 # Chemins par défaut

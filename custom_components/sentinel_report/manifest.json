@@ -1,15 +1,15 @@
 {
   "domain": "sentinel_report",
   "name": "Sentinel Report",
-  "after_dependencies": ["spook"],
+  "after_dependencies": ["frontend", "repairs", "spook"],
   "categories": ["computers_network.monitoring"],
   "codeowners": ["@systemedomotiqueresilient"],
   "config_flow": true,
-  "dependencies": ["sentinel"],
+  "dependencies": ["http", "sentinel", "websocket_api"],
   "documentation": "https://github.com/systemedomotiqueresilient/ha-sentinel-report",
   "integration_type": "service",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-sentinel-report/issues",
   "requirements": [],
-  "version": "0.7.5"
+  "version": "0.7.6"
 }

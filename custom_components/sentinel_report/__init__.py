@@ -21,6 +21,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.typing import ConfigType
 
+from . import hub
 from .admin_phone import CONF_ADMIN_NOTIFY_TARGET, async_notify_admin, normalize_target
 from .collectors import ha_repairs as collector_ha_repairs
 from .collectors import sentinel as collector_sentinel
@@ -47,6 +48,7 @@ from .const import (
     CONF_STABILITY_DELAY,
     CONFIG_MINOR_VERSION,
     DATA_KEY_HA_REPAIRS,
+    DATA_KEY_LAST_REPORT,
     DATA_KEY_RESOLVED,
     DATA_KEY_SENTINEL,
     DATA_KEY_SPOOK,
@@ -274,6 +276,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     entry.async_on_unload(_schedule_startup_reports(hass, generate_cb))
+    await hub.async_setup(hass, entry)
     _LOGGER.info("Sentinel Report %s initialisé (config flow) — rapport : %s", VERSION, full_path)
     return True
 
@@ -313,13 +316,19 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
+        await hub.async_unload(hass, entry)
         for key in (DOMAIN, DATA_KEY_SENTINEL, DATA_KEY_SPOOK, DATA_KEY_HA_REPAIRS,
-                    DATA_KEY_STABILITY, DATA_KEY_RESOLVED, DATA_KEY_STARTED):
+                    DATA_KEY_STABILITY, DATA_KEY_RESOLVED, DATA_KEY_STARTED,
+                    DATA_KEY_LAST_REPORT):
             hass.data.pop(key, None)
         for service in ("generate", "purge_history"):
             if hass.services.has_service(DOMAIN, service):
                 hass.services.async_remove(DOMAIN, service)
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hub.async_remove(hass, entry)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -411,19 +420,21 @@ async def _do_generate(
     ha_repair_count = len(ha_repairs) if ha_repairs is not None else 0
     total = sentinel_errors + sentinel_warnings + spook_count + ha_repair_count
 
-    async_dispatcher_send(
-        hass, SIGNAL_REPORT_UPDATED,
-        {
-            "total":             total,
-            "sentinel_errors":   sentinel_errors,
-            "sentinel_warnings": sentinel_warnings,
-            "spook_issues":      spook_count,
-            "ha_repairs":        ha_repair_count,
-            "spook_available":   spook_available,
-            "last_generated":    generated_at.strftime("%Y-%m-%d %H:%M:%S"),
-            "report_path":       full_path,
-        },
-    )
+    summary = {
+        "total":             total,
+        "sentinel_errors":   sentinel_errors,
+        "sentinel_warnings": sentinel_warnings,
+        "spook_issues":      spook_count,
+        "ha_repairs":        ha_repair_count,
+        "spook_available":   spook_available,
+        "last_generated":    generated_at.strftime("%Y-%m-%d %H:%M:%S"),
+        "report_path":       full_path,
+    }
+    # Pour la page « Rapport » du Hub SDR : texte déjà masqué, gardé en mémoire seulement.
+    hass.data[DATA_KEY_LAST_REPORT] = {
+        **summary, "content": content, "initializing": _is_initializing(hass),
+    }
+    async_dispatcher_send(hass, SIGNAL_REPORT_UPDATED, summary)
 
     if opts["notify"] and has_problems:
         should_notify = (

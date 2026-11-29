@@ -11,6 +11,8 @@ ignore = ["E501"]
 # admin_phone.py est copié À L'IDENTIQUE depuis le dépôt ha-sdr (jamais modifié ici) :
 # il suit l'ordre d'imports de ce dépôt (force-sort-within-sections).
 "custom_components/sentinel_report/admin_phone.py" = ["I001"]
+# Idem pour le socle hub_sdr/, copié à l'identique depuis ha-sdr.
+"custom_components/sentinel_report/hub_sdr/*.py" = ["I001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

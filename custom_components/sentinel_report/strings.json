@@ -109,5 +109,18 @@
         "name": "Téléphone admin"
       }
     }
+  },
+  "issues": {
+    "hub_sdr_grouping": {
+      "title": "{title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{title}",
+            "description": "{description}"
+          }
+        }
+      }
+    }
   }
 }

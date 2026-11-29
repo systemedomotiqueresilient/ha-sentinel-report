@@ -127,14 +127,13 @@
 - [x] E-mails, IP, MAC, GPS, téléphones, jetons et URL avec identifiants masqués avant le
   rapport, les archives et les notifications (option, activée par défaut)
 
-## Hub SDR — brancher Sentinel Report (sans échéance)
+## v0.7.6 — Hub SDR ✅
 
-- [ ] Intégrer Sentinel Report au Hub SDR (panneau latéral unifié des intégrations SDR,
-  `hub_sdr` dans ha-sdr), sur le modèle de Partition Map, Entity Brief et Package Keeper.
-  Le guide d'intégration est dans le README de ha-sdr. Prévoir : copie du socle à
-  l'identique, descripteur de brique (`config_panel` à False, car l'intégration a un
-  options flow), page « Rapport » (état, compteurs, dernier rapport), traductions
-  `issues.hub_sdr_grouping`. À lancer sur le feu vert de Mathieu.
+- [x] Brique du Hub SDR (socle `hub_sdr/` 0.3.0 copié à l'identique) : page « Rapport »
+  réservée aux administrateurs, état pour la vue d'ensemble, compléments Sentinel (requis)
+  et Spook, `config_panel` à False (l'intégration a un options flow), réparation de
+  regroupement traduite
+- [ ] À valider sur l'instance de test (RPi 4) avec les autres briques
 
 ## v1.0.0 — Publication HACS
 
