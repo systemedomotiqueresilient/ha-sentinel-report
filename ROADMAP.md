@@ -133,7 +133,10 @@
   réservée aux administrateurs, état pour la vue d'ensemble, compléments Sentinel (requis)
   et Spook, `config_panel` à False (l'intégration a un options flow), réparation de
   regroupement traduite
-- [ ] À valider sur l'instance de test (RPi 4) avec les autres briques
+- [x] Validé sur l'instance de test (RPi 4) avec les autres briques (2026-11-29)
+- [ ] Idée, sans échéance : garder le dernier rapport à travers un rechargement, ou un bouton
+  « Ouvrir le dernier rapport » (éventuellement une option) ; pour l'instant la page reste
+  vide jusqu'au prochain rapport
 
 ## v1.0.0 — Publication HACS
 
