@@ -3,7 +3,8 @@ generate:
   description: >
     Génère immédiatement le rapport Sentinel Report dans le fichier configuré
     (/share/sentinel_report.txt par défaut). Déclenche aussi la purge automatique
-    si elle est configurée.
+    si elle est configurée. Réservé aux administrateurs (les automatisations restent
+    autorisées).
   fields: {}
 
 purge_history:
@@ -11,5 +12,6 @@ purge_history:
   description: >
     Purge manuellement les fichiers d'historique selon la configuration en place
     (mode keep_files ou keep_days). Utile pour nettoyer l'historique sans attendre
-    la prochaine génération automatique.
+    la prochaine génération automatique. Réservé aux administrateurs (les automatisations
+    restent autorisées).
   fields: {}

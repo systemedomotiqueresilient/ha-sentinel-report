@@ -19,6 +19,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import discovery
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
 from . import hub
@@ -134,9 +135,8 @@ def _ensure_allowlist(hass: HomeAssistant, report_path: str) -> None:
 
 
 def _is_spook_available(hass: HomeAssistant) -> bool:
+    """Spook est-il installé ? Aucune lecture de ses données internes (hass.data)."""
     if hass.config_entries.async_entries("spook"):
-        return True
-    if "spook" in hass.data:
         return True
     return "spook" in hass.config.components
 
@@ -345,7 +345,9 @@ def _register_services(hass: HomeAssistant, full_path: str, opts: dict, generate
     if not hass.services.has_service(DOMAIN, "generate"):
         async def handle_generate(_call: ServiceCall) -> None:
             await generate_cb()
-        hass.services.async_register(DOMAIN, "generate", handle_generate)
+        # Écrit un fichier : réservé aux administrateurs (les appels sans utilisateur,
+        # comme une automatisation, restent autorisés).
+        async_register_admin_service(hass, DOMAIN, "generate", handle_generate)
 
     if not hass.services.has_service(DOMAIN, "purge_history"):
         async def handle_purge(_call: ServiceCall) -> None:
@@ -354,7 +356,8 @@ def _register_services(hass: HomeAssistant, full_path: str, opts: dict, generate
                 opts["purge_mode"], opts["purge_keep_files"], opts["purge_keep_days"],
             )
             _LOGGER.info("Sentinel Report : purge manuelle — %d fichier(s) supprimé(s)", deleted)
-        hass.services.async_register(DOMAIN, "purge_history", handle_purge)
+        # Supprime des fichiers : réservé aux administrateurs.
+        async_register_admin_service(hass, DOMAIN, "purge_history", handle_purge)
 
 
 async def _do_generate(

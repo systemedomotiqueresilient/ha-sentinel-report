@@ -10,6 +10,20 @@ et ce projet respecte le [Versioning Sémantique](https://semver.org/lang/fr/).
 
 ---
 
+## [0.7.8] — 2026-12-01
+
+### Changed
+- **Actions réservées aux administrateurs** : `sentinel_report.generate` (écrit le rapport)
+  et `sentinel_report.purge_history` (supprime des fichiers) sont enregistrées avec
+  `async_register_admin_service`, comme l'exige le catalogue pour toute action qui lit ou
+  écrit des fichiers. Un utilisateur non administrateur est refusé ; les appels sans
+  utilisateur (automatisations, scripts, page du Hub) restent autorisés.
+- **Détection de Spook sans données internes** : Sentinel Report ne lit plus `hass.data["spook"]`
+  (détail interne de Spook). Spook est reconnu par son entrée de configuration ou par la
+  liste des intégrations chargées.
+
+---
+
 ## [0.7.7] — 2026-11-29
 
 ### Fixed
