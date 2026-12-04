@@ -25,7 +25,6 @@ sentinel_report/
 ├── reporter.py       ← generate_report() → (str, bool, bool)
 ├── sensor.py         ← sensor.sentinel_report_problems
 ├── services.yaml
-├── strings.json
 └── translations/fr.json + en.json
 ```
 

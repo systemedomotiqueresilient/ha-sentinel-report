@@ -27,7 +27,6 @@ Depuis ce dépôt, copier **un seul dossier** dans `/config/custom_components/` 
     ├── reporter.py
     ├── sensor.py
     ├── services.yaml
-    ├── strings.json
     └── translations/
         ├── fr.json
         └── en.json

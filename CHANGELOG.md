@@ -10,6 +10,18 @@ et ce projet respecte le [Versioning Sémantique](https://semver.org/lang/fr/).
 
 ---
 
+## [0.7.9] — 2026-12-04
+
+### Changed
+- Alignement sur les règles de HA : version minimale de HA portée à 2026.3 (`hacs.json`, README).
+- `strings.json` supprimé ; `translations/en.json` et `translations/fr.json` (complets) font foi.
+- README : sections Installation et badges encadrées par `ha-marketplace:exclude-start/end`.
+
+### Tests
+- `tests/test_ha_rules.py` : pas de strings.json, traductions identiques, plancher, marqueurs.
+
+---
+
 ## [0.7.8] — 2026-12-01
 
 ### Changed

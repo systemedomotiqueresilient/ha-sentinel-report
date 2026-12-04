@@ -315,7 +315,7 @@ def test_manifest_dependencies_for_the_hub():
     assert {"frontend", "repairs"} <= set(manifest["after_dependencies"])
 
 
-@pytest.mark.parametrize("name", ["strings.json", "translations/fr.json", "translations/en.json"])
+@pytest.mark.parametrize("name", ["translations/fr.json", "translations/en.json"])
 def test_grouping_issue_is_translated(name):
     data = json.loads((COMPONENT / name).read_text(encoding="utf-8"))
     issue = data["issues"]["hub_sdr_grouping"]

@@ -3,10 +3,12 @@
 > Rapport de santé unifié pour Home Assistant — agrège **Sentinel** et **Spook**
 > dans un fichier texte unique, sans modifier leur code source.
 
+<!-- ha-marketplace:exclude-start -->
 [![CI](https://github.com/systemedomotiqueresilient/ha-sentinel-report/actions/workflows/ci.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-sentinel-report/actions)
-[![Version](https://img.shields.io/badge/version-0.7.8-blue)](VERSION)
-[![HA](https://img.shields.io/badge/Home%20Assistant-2025.1%2B-brightgreen)](https://www.home-assistant.io/)
+[![Version](https://img.shields.io/badge/version-0.7.9-blue)](VERSION)
+[![HA](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-brightgreen)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+<!-- ha-marketplace:exclude-end -->
 
 ---
 
@@ -66,7 +68,7 @@ Sentinel et Spook ne sont jamais modifiés — lecture seule uniquement.
 ```
 ==========================================
   HA SENTINEL REPORT
-  Version : 0.7.8
+  Version : 0.7.9
   Generated: 2026-08-31 07:30:00
 ==========================================
 
@@ -104,9 +106,10 @@ Sentinel et Spook ne sont jamais modifiés — lecture seule uniquement.
 ==========================================
 ```
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-**Prérequis** : Home Assistant 2025.1 ou plus récent, et l'intégration
+**Prérequis** : Home Assistant 2026.3 ou plus récent, et l'intégration
 [Sentinel](https://github.com/GuiPoM/ha-sentinel) déjà installée (Sentinel Report ne se
 charge pas sans elle). [Spook](https://github.com/frenck/spook) est facultatif.
 
@@ -140,6 +143,7 @@ Le dossier sera automatiquement ajouté à `allowlist_external_dirs`.
 Les collecteurs Sentinel et Spook sont initialisés automatiquement.
 
 → Guide complet : [docs/SETUP.md](docs/SETUP.md)
+<!-- ha-marketplace:exclude-end -->
 
 ## Options disponibles
 
@@ -197,7 +201,7 @@ Le sensor `sensor.sentinel_report_problems` expose le nombre total de problèmes
 
 | Composant | Version | Obligatoire |
 |-----------|---------|-------------|
-| Home Assistant | 2025.1+ | ✅ |
+| Home Assistant | 2026.3+ | ✅ |
 | [Sentinel (GuiPoM)](https://github.com/GuiPoM/ha-sentinel) | 0.7.4+ recommandé (contrat d'événement documenté) — l'option `fire_events` doit rester activée | ✅ |
 | [Spook (frenck)](https://github.com/frenck/spook) | 5.x+ | ⬜ optionnel |
 
