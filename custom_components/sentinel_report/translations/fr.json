@@ -21,7 +21,7 @@
           "companion_alerts": "Types d'alertes companion app"
         },
         "data_description": {
-          "report_path": "Chemin absolu (ex: /share). Ajouté automatiquement à allowlist_external_dirs.",
+          "report_path": "Dossier absolu où le rapport est écrit (ex: /share).",
           "report_file": "Nom du fichier sans chemin (ex: sentinel_report.txt).",
           "purge_keep_files": "Utilisé si le mode est 'Conserver N fichiers'. Entre 1 et 365.",
           "purge_keep_days": "Utilisé si le mode est 'Conserver X jours'. Entre 1 et 365.",
@@ -121,6 +121,10 @@
           }
         }
       }
+    },
+    "sentinel_events_disabled": {
+      "title": "Sentinel Report ne peut pas lire Sentinel",
+      "description": "Sentinel n'envoie pas ses événements publics, car son option « fire_events » est désactivée. Sentinel Report n'utilise que ces événements : son rapport ne peut donc pas lister les problèmes de Sentinel. Réactivez l'option dans l'intégration Sentinel, puis rechargez Sentinel Report."
     }
   }
 }

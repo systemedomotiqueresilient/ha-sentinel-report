@@ -12,7 +12,6 @@ from datetime import datetime
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from custom_components.sentinel_report.collectors.sentinel import (
-    _collect_items,
     _TRANSIENT_STATES,
     _EXCLUDED_DOMAINS,
 )
@@ -61,58 +60,6 @@ def _make_hass(items=None, sentinel_present=True):
     else:
         hass.data = {}
     return hass
-
-
-# ── Tests — _collect_items ───────────────────────────────────────────────────
-
-def test_collect_items_returns_empty_when_sentinel_absent():
-    hass = _make_hass(sentinel_present=False)
-    assert _collect_items(hass) == []
-
-
-def test_collect_items_skips_healthy_items():
-    item = _make_sentinel_item(healthy=True)
-    assert _collect_items(_make_hass(items=[item])) == []
-
-
-def test_collect_items_skips_transient_states():
-    for state in _TRANSIENT_STATES:
-        item = _make_sentinel_item(healthy=False, state=state)
-        assert _collect_items(_make_hass(items=[item])) == [], f"État '{state}' aurait dû être filtré"
-
-
-def test_collect_items_skips_excluded_domains():
-    for domain in _EXCLUDED_DOMAINS:
-        item = _make_sentinel_item(healthy=False, state="unavailable", domain=domain)
-        assert _collect_items(_make_hass(items=[item])) == [], f"Domaine '{domain}' aurait dû être exclu"
-
-
-def test_collect_items_includes_real_errors():
-    item = _make_sentinel_item(healthy=False, state="unavailable", domain="tuya")
-    result = _collect_items(_make_hass(items=[item]))
-    assert len(result) == 1
-    assert result[0]["name"] == "Test Device"
-    assert result[0]["state"] == "unavailable"
-    assert result[0]["domain"] == "tuya"
-
-
-def test_collect_items_formats_since_correctly():
-    since = datetime(2026, 8, 29, 10, 0, 0)
-    item = _make_sentinel_item(since=since)
-    result = _collect_items(_make_hass(items=[item]))
-    assert result[0]["since"] == "2026-08-29 10:00:00"
-
-
-def test_collect_items_multiple_items():
-    items = [
-        _make_sentinel_item(id="1", name="Device A", domain="mqtt"),
-        _make_sentinel_item(id="2", name="Device B", domain="tuya"),
-        _make_sentinel_item(id="3", name="Device C", healthy=True),
-        _make_sentinel_item(id="4", name="Device D", state="not_loaded"),
-    ]
-    result = _collect_items(_make_hass(items=items))
-    assert len(result) == 2
-    assert {r["name"] for r in result} == {"Device A", "Device B"}
 
 
 # ── Tests — _normalize_severity ──────────────────────────────────────────────

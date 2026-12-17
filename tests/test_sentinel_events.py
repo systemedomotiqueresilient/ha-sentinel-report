@@ -1,9 +1,10 @@
-"""Tests du collecteur Sentinel v0.7.0 — mode événements et repli hass.data."""
+"""Tests du collecteur Sentinel — contrat public uniquement (événements + sentinel.check)."""
 from __future__ import annotations
 
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from unittest.mock import ANY, AsyncMock, MagicMock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -14,6 +15,8 @@ from homeassistant.util import dt as dt_util
 from custom_components.sentinel_report.collectors import sentinel as collector
 from custom_components.sentinel_report.const import (
     DATA_KEY_SENTINEL,
+    DATA_KEY_SENTINEL_BLIND,
+    DOMAIN,
     DATA_KEY_STABILITY,
 )
 
@@ -331,13 +334,18 @@ async def test_events_mode_watcher_waits_for_homeassistant_started():
     assert hass.async_create_task.call_count == 1
 
 
-async def test_events_mode_check_failure_falls_back_to_snapshot():
-    hass, _, _ = _make_hass()
-    _set_legacy_snapshot(hass, [_legacy_item()])
+async def test_events_mode_check_failure_does_not_read_sentinel_internals():
+    hass, _, holder = _make_hass()
+    _set_legacy_snapshot(hass, [_legacy_item()])  # présent, mais ne doit jamais être lu
     hass.services.async_call = AsyncMock(side_effect=RuntimeError("boom"))
 
-    await collector.async_setup(hass, 60, AsyncMock())
-    assert [i["id"] for i in hass.data[DATA_KEY_SENTINEL]] == ["dev_1"]
+    with patch.object(collector, "ir"):
+        await collector.async_setup(hass, 60, AsyncMock())
+
+    assert hass.data[DATA_KEY_SENTINEL] == []
+    assert "handler" in holder  # les événements publics continuent d'alimenter le collecteur
+    holder["handler"](_event(_payload()))
+    assert [i["id"] for i in hass.data[DATA_KEY_SENTINEL]] == ["int_tuya"]
 
 
 async def test_unsubscribe_removes_listener_and_cancels_timers():
@@ -349,55 +357,59 @@ async def test_unsubscribe_removes_listener_and_cancels_timers():
     unsub.assert_called_once()
 
 
-# ── Repli hass.data ──────────────────────────────────────────────────────────
+# ── Sentinel illisible : pas de repli, une Réparation ───────────────────────
 
-async def test_fallback_when_fire_events_disabled():
+async def test_fire_events_disabled_reads_nothing_and_creates_repair():
     hass, _, holder = _make_hass(fire_events=False)
-    _set_legacy_snapshot(hass, [_legacy_item()])
-    dispatcher_unsub = MagicMock()
+    _set_legacy_snapshot(hass, [_legacy_item()])  # ne doit jamais être lu
 
-    with patch.object(
-        collector, "async_dispatcher_connect", return_value=dispatcher_unsub
-    ) as connect:
+    with patch.object(collector, "ir") as ir:
         unsubscribe = await collector.async_setup(hass, 60, AsyncMock())
+        unsubscribe()
 
     assert "handler" not in holder  # pas d'écoute de sentinel_item_changed
     hass.services.async_call.assert_not_awaited()
-    connect.assert_called_once_with(hass, "sentinel_update", ANY)
-    assert [i["id"] for i in hass.data[DATA_KEY_SENTINEL]] == ["dev_1"]
+    assert hass.data[DATA_KEY_SENTINEL] == []
+    assert "fire_events" in hass.data[DATA_KEY_SENTINEL_BLIND]
+    ir.async_create_issue.assert_called_once()
+    args, kwargs = ir.async_create_issue.call_args
+    assert args[1:3] == (DOMAIN, "sentinel_events_disabled")
+    assert kwargs["translation_key"] == "sentinel_events_disabled"
+    assert kwargs["is_fixable"] is False
 
-    unsubscribe()
-    dispatcher_unsub.assert_called_once()
+    ir.async_delete_issue.assert_called_with(hass, DOMAIN, "sentinel_events_disabled")
 
 
-async def test_fallback_when_check_service_missing():
+async def test_check_service_missing_reads_nothing_and_creates_no_repair():
     hass, _, holder = _make_hass(has_service=False)
     _set_legacy_snapshot(hass, [_legacy_item()])
 
-    with patch.object(collector, "async_dispatcher_connect", return_value=MagicMock()):
+    with patch.object(collector, "ir") as ir:
         await collector.async_setup(hass, 60, AsyncMock())
 
     assert "handler" not in holder
-    assert [i["id"] for i in hass.data[DATA_KEY_SENTINEL]] == ["dev_1"]
+    assert hass.data[DATA_KEY_SENTINEL] == []
+    assert hass.data[DATA_KEY_SENTINEL_BLIND]
+    ir.async_create_issue.assert_not_called()
 
 
-async def test_fallback_dispatcher_update_refreshes_snapshot():
-    hass, _, _ = _make_hass(fire_events=False)
-    _set_legacy_snapshot(hass, [])
-    captured: dict = {}
+async def test_events_mode_removes_the_repair_and_clears_the_flag():
+    hass, _, _ = _make_hass()
 
-    def _connect(_hass, _signal, target):
-        captured["target"] = target
-        return MagicMock()
-
-    with patch.object(collector, "async_dispatcher_connect", side_effect=_connect):
+    with patch.object(collector, "ir") as ir:
         await collector.async_setup(hass, 60, AsyncMock())
 
-    assert hass.data[DATA_KEY_SENTINEL] == []
-    _set_legacy_snapshot(hass, [_legacy_item()])
-    captured["target"](_legacy_item())
-    assert [i["id"] for i in hass.data[DATA_KEY_SENTINEL]] == ["dev_1"]
-    assert hass.async_create_task.call_count == 1  # le watcher a reçu l'échec
+    assert hass.data[DATA_KEY_SENTINEL_BLIND] is None
+    ir.async_delete_issue.assert_called_with(hass, DOMAIN, "sentinel_events_disabled")
+    ir.async_create_issue.assert_not_called()
+
+
+def test_collector_never_reads_sentinel_internals():
+    source = Path(collector.__file__).read_text(encoding="utf-8")
+    assert 'hass.data.get("sentinel")' not in source
+    assert 'hass.data["sentinel"]' not in source.replace("``hass.data[\"sentinel\"]``", "")
+    assert "async_dispatcher_connect" not in source
+    assert "get_all_items" not in source
 
 
 # ── StabilityWatcher ─────────────────────────────────────────────────────────

@@ -21,7 +21,7 @@
           "companion_alerts": "Companion app alert types"
         },
         "data_description": {
-          "report_path": "Absolute path (e.g. /share). Automatically added to allowlist_external_dirs.",
+          "report_path": "Absolute folder where the report is written (e.g. /share).",
           "report_file": "Filename without path (e.g. sentinel_report.txt).",
           "purge_keep_files": "Used when mode is 'Keep N files'. Between 1 and 365.",
           "purge_keep_days": "Used when mode is 'Keep X days'. Between 1 and 365.",
@@ -121,6 +121,10 @@
           }
         }
       }
+    },
+    "sentinel_events_disabled": {
+      "title": "Sentinel Report cannot read Sentinel",
+      "description": "Sentinel is not sending its public events, because its option \"fire_events\" is turned off. Sentinel Report only uses those events, so its report cannot list Sentinel problems. Turn the option back on in the Sentinel integration, then reload Sentinel Report."
     }
   }
 }

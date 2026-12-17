@@ -253,7 +253,6 @@ def _options_flow(entry):
     flow = SentinelReportOptionsFlow()
     flow.hass = MagicMock()
     flow.hass.config_entries.async_update_entry = MagicMock()
-    flow.hass.config.allowlist_external_dirs = set()
     return flow, patch.object(
         SentinelReportOptionsFlow, "config_entry", new_callable=PropertyMock, return_value=entry
     )
@@ -307,7 +306,6 @@ async def test_options_flow_rejects_an_invalid_target():
 async def test_config_flow_stores_the_target_in_data():
     flow = SentinelReportConfigFlow()
     flow.hass = MagicMock()
-    flow.hass.config.allowlist_external_dirs = set()
     flow._async_current_entries = MagicMock(return_value=[])
     with patch.object(flow, "async_create_entry", side_effect=lambda **kw: kw):
         result = await flow.async_step_user(_user_input(**{TARGET: " " + PHONE + " "}))
@@ -317,7 +315,6 @@ async def test_config_flow_stores_the_target_in_data():
 async def test_config_flow_without_phone_stores_none():
     flow = SentinelReportConfigFlow()
     flow.hass = MagicMock()
-    flow.hass.config.allowlist_external_dirs = set()
     flow._async_current_entries = MagicMock(return_value=[])
     with patch.object(flow, "async_create_entry", side_effect=lambda **kw: kw):
         result = await flow.async_step_user(_user_input())

@@ -5,7 +5,7 @@
 
 <!-- ha-marketplace:exclude-start -->
 [![CI](https://github.com/systemedomotiqueresilient/ha-sentinel-report/actions/workflows/ci.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-sentinel-report/actions)
-[![Version](https://img.shields.io/badge/version-0.7.9-blue)](VERSION)
+[![Version](https://img.shields.io/badge/version-0.7.10-blue)](VERSION)
 [![HA](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-brightgreen)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 <!-- ha-marketplace:exclude-end -->
@@ -56,7 +56,6 @@ Sentinel et Spook ne sont jamais modifiés — lecture seule uniquement.
 - 🔔 Notification HA persistante optionnelle en cas de problèmes détectés
 - 📊 Sensor `sensor.sentinel_report_problems` pour les automatisations et dashboards
 - 🖥️ Config flow UI — configuration depuis l'interface HA, une seule vignette
-- 🔒 Enregistrement automatique dans `allowlist_external_dirs`
 - ⚡ Mises à jour en temps réel via l'événement public `sentinel_item_changed` de Sentinel et le repair registry HA
 - 🔄 **StabilityWatcher** : détecte les cycles de plantage/restart et génère automatiquement
   un rapport après stabilisation, avec comptage des cycles et durée d'instabilité
@@ -68,7 +67,7 @@ Sentinel et Spook ne sont jamais modifiés — lecture seule uniquement.
 ```
 ==========================================
   HA SENTINEL REPORT
-  Version : 0.7.9
+  Version : 0.7.10
   Generated: 2026-08-31 07:30:00
 ==========================================
 
@@ -139,7 +138,9 @@ charge pas sans elle). [Spook](https://github.com/frenck/spook) est facultatif.
 Renseigner le dossier de destination, le nom du fichier, et les options souhaitées.
 Le champ **Téléphone admin** est prérempli avec le téléphone déjà choisi dans une autre
 intégration SDR ; il peut rester vide.
-Le dossier sera automatiquement ajouté à `allowlist_external_dirs`.
+Le rapport est écrit directement par l'intégration : aucun réglage de Home Assistant n'est modifié.
+Pour qu'une autre intégration ou une autre action puisse lire ce dossier, ajoutez-le vous-même à
+`allowlist_external_dirs` dans votre configuration.
 Les collecteurs Sentinel et Spook sont initialisés automatiquement.
 
 → Guide complet : [docs/SETUP.md](docs/SETUP.md)
@@ -202,8 +203,8 @@ Le sensor `sensor.sentinel_report_problems` expose le nombre total de problèmes
 | Composant | Version | Obligatoire |
 |-----------|---------|-------------|
 | Home Assistant | 2026.3+ | ✅ |
-| [Sentinel (GuiPoM)](https://github.com/GuiPoM/ha-sentinel) | 0.7.4+ recommandé (contrat d'événement documenté) — l'option `fire_events` doit rester activée | ✅ |
-| [Spook (frenck)](https://github.com/frenck/spook) | 5.x+ | ⬜ optionnel |
+| [Sentinel (GuiPoM)](https://github.com/GuiPoM/ha-sentinel) | 0.7.4+ recommandé (contrat d'événement documenté) — l'option `fire_events` doit rester activée (sinon une Réparation le signale et la section Sentinel du rapport est illisible) | ✅ |
+| [Spook (frenck)](https://github.com/frenck/spook) | 5.x et 6.x | ⬜ optionnel |
 
 ## Contribuer
 

@@ -1,14 +1,13 @@
 """Collecteur Sentinel — module interne de sentinel_report.
 
-v0.7.0 : source principale = événement public ``sentinel_item_changed``
-(contrat recommandé par l'auteur de Sentinel). L'état initial est obtenu via
-le service public ``sentinel.check``, qui ré-émet un événement pour chaque
-élément en défaut.
+Source unique = le contrat public de Sentinel : l'événement ``sentinel_item_changed``
+(recommandé par l'auteur de Sentinel) et le service ``sentinel.check``, qui
+ré-émet un événement pour chaque élément en défaut (état initial).
 
-Repli « au mieux » : si les événements sont désactivés dans Sentinel (option
-``fire_events``) ou si le service est introuvable, on relit
-``hass.data["sentinel"]`` et le signal ``sentinel_update``. Ce sont des
-détails d'implémentation de Sentinel, sans garantie de stabilité.
+Aucun repli sur les données internes de Sentinel (``hass.data["sentinel"]``,
+signal ``sentinel_update``). Quand l'option ``fire_events`` de Sentinel est
+désactivée, le collecteur ne lit rien : une Réparation demande de la réactiver et
+le rapport indique que la section Sentinel est illisible.
 
 Les données sont déposées dans hass.data[DATA_KEY_SENTINEL] (liste de dict).
 """
@@ -21,13 +20,15 @@ from datetime import datetime
 from typing import Any
 
 from homeassistant.core import CoreState, Event, HomeAssistant, callback
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 
 from ..const import (
     DATA_KEY_RESOLVED,
     DATA_KEY_SENTINEL,
+    DATA_KEY_SENTINEL_BLIND,
     DATA_KEY_STABILITY,
+    DOMAIN,
     STABILITY_MIN_CYCLES,
 )
 
@@ -39,8 +40,7 @@ _EVENT_ITEM_CHANGED = "sentinel_item_changed"
 _SERVICE_CHECK = "check"
 _CONF_FIRE_EVENTS = "fire_events"
 
-# Détail d'implémentation de Sentinel — utilisé uniquement pour le repli
-_SIGNAL_SENTINEL_UPDATE = "sentinel_update"
+ISSUE_EVENTS_DISABLED = "sentinel_events_disabled"
 
 _REASON_NOT_CONFIGURED = "Sentinel n'est pas configuré"
 
@@ -266,49 +266,6 @@ def _item_from_event(data: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-# ── Repli : lecture de hass.data["sentinel"] (API non officielle) ────────────
-
-def _collect_items(hass: HomeAssistant) -> list[dict]:
-    """Extraire les items unhealthy depuis les coordinators Sentinel."""
-    sentinel_data = hass.data.get("sentinel")
-    if not sentinel_data:
-        _LOGGER.debug("collecteur sentinel : hass.data['sentinel'] introuvable")
-        return []
-
-    items = []
-    for coordinator in sentinel_data.values():
-        if not hasattr(coordinator, "get_all_items"):
-            continue
-        for item in coordinator.get_all_items():
-            if item.healthy:
-                continue
-            if item.state in _TRANSIENT_STATES:
-                continue
-
-            domain = ""
-            if hasattr(item, "extra") and item.extra:
-                domain = item.extra.get("domain", "") or item.extra.get("source", "").lower()
-            if domain in _EXCLUDED_DOMAINS:
-                continue
-
-            items.append(
-                {
-                    "id":            item.id,
-                    "name":          item.name,
-                    "provider":      item.provider,
-                    "healthy":       item.healthy,
-                    "state":         item.state,
-                    "severity":      item.severity,
-                    "reason":        item.reason or "",
-                    "since":         _format_since(item.since),
-                    "failure_count": item.failure_count,
-                    "domain":        domain,
-                    **_stability_extra(hass, item.id),
-                }
-            )
-    return items
-
-
 # ── Choix du mode ────────────────────────────────────────────────────────────
 
 def _events_unavailable_reason(hass: HomeAssistant) -> str | None:
@@ -323,6 +280,14 @@ def _events_unavailable_reason(hass: HomeAssistant) -> str | None:
     if not hass.services.has_service(_SENTINEL_DOMAIN, _SERVICE_CHECK):
         return "le service sentinel.check est introuvable"
     return None
+
+
+def _fire_events_disabled(hass: HomeAssistant) -> bool:
+    """L'option fire_events est-elle désactivée dans une entrée Sentinel ?"""
+    return any(
+        not {**entry.data, **entry.options}.get(_CONF_FIRE_EVENTS, True)
+        for entry in hass.config_entries.async_entries(_SENTINEL_DOMAIN)
+    )
 
 
 # ── Setup ────────────────────────────────────────────────────────────────────
@@ -346,6 +311,19 @@ async def async_setup(
 
     reason = _events_unavailable_reason(hass)
     use_events = reason is None
+    hass.data[DATA_KEY_SENTINEL_BLIND] = reason
+    if _fire_events_disabled(hass):
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            ISSUE_EVENTS_DISABLED,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=ISSUE_EVENTS_DISABLED,
+            learn_more_url="https://github.com/GuiPoM/ha-sentinel",
+        )
+    else:
+        ir.async_delete_issue(hass, DOMAIN, ISSUE_EVENTS_DISABLED)
     items: dict[str, dict[str, Any]] = {}
     # watch : le StabilityWatcher n'est alimenté qu'une fois HA démarré, pour
     # ne pas compter les oscillations normales du démarrage comme des cycles.
@@ -356,12 +334,9 @@ async def async_setup(
 
     @callback
     def _publish() -> None:
-        if use_events:
-            hass.data[DATA_KEY_SENTINEL] = [
-                {**item, **_stability_extra(hass, item["id"])} for item in items.values()
-            ]
-        else:
-            hass.data[DATA_KEY_SENTINEL] = _collect_items(hass)
+        hass.data[DATA_KEY_SENTINEL] = [
+            {**item, **_stability_extra(hass, item["id"])} for item in items.values()
+        ]
 
     watcher = StabilityWatcher(
         hass, stability_delay, generate_callback, on_stability_change=_publish
@@ -391,18 +366,6 @@ async def async_setup(
             items[item_id] = _item_from_event(data)
         _publish()
 
-    @callback
-    def _on_sentinel_update(item: Any) -> None:
-        """Signal sentinel_update (repli, API non officielle)."""
-        item_id = getattr(item, "id", None)
-        if flags["watch"] and item_id is not None:
-            watcher.on_item_update(
-                item_id,
-                getattr(item, "name", item_id),
-                bool(getattr(item, "healthy", False)),
-            )
-        _publish()
-
     async def _snapshot() -> None:
         """Demander à Sentinel de ré-émettre un événement par item en défaut."""
         flags["snapshot"] = True
@@ -411,13 +374,9 @@ async def async_setup(
                 _SENTINEL_DOMAIN, _SERVICE_CHECK, {}, blocking=True
             )
         except Exception as exc:  # noqa: BLE001
-            _LOGGER.warning(
-                "collecteur sentinel : sentinel.check a échoué (%s) — "
-                "instantané de repli via hass.data",
-                exc,
-            )
-            for item in _collect_items(hass):
-                items.setdefault(item["id"], item)
+            # INFO : un échec passager (démarrage) n'est pas un défaut à signaler ;
+            # les événements suivants alimentent le collecteur.
+            _LOGGER.info("collecteur sentinel : sentinel.check a échoué (%s)", exc)
         finally:
             flags["snapshot"] = False
         _publish()
@@ -426,19 +385,9 @@ async def async_setup(
         unsubs.append(hass.bus.async_listen(_EVENT_ITEM_CHANGED, _on_item_changed))
         await _snapshot()
     else:
-        if reason == _REASON_NOT_CONFIGURED:
-            _LOGGER.debug("collecteur sentinel : %s — aucune donnée Sentinel.", reason)
-        else:
-            # INFO et non WARNING : réglage voulu par l'utilisateur (fire_events coupé),
-            # pas un défaut à signaler (Bug Beacon transforme chaque WARNING en réparation).
-            _LOGGER.info(
-                "collecteur sentinel : %s — repli sur hass.data['sentinel'] "
-                "(API non officielle de Sentinel, sans garantie de stabilité).",
-                reason,
-            )
-        unsubs.append(
-            async_dispatcher_connect(hass, _SIGNAL_SENTINEL_UPDATE, _on_sentinel_update)
-        )
+        # Réglage voulu par l'utilisateur ou Sentinel absent : rien à lire, la
+        # Réparation (fire_events) et le rapport l'indiquent. Pas de WARNING.
+        _LOGGER.debug("collecteur sentinel : %s — aucune donnée Sentinel.", reason)
         _publish()
 
     if hass.state != CoreState.running:
@@ -447,13 +396,12 @@ async def async_setup(
             flags["watch"] = True
             if use_events:
                 await _snapshot()
-            else:
-                _publish()
 
         hass.bus.async_listen_once("homeassistant_started", _on_started)
 
     @callback
     def _unsubscribe() -> None:
+        ir.async_delete_issue(hass, DOMAIN, ISSUE_EVENTS_DISABLED)
         for unsub in unsubs:
             unsub()
         unsubs.clear()
@@ -461,7 +409,7 @@ async def async_setup(
 
     _LOGGER.info(
         "collecteur sentinel : initialisé (mode %s, stability_delay=%ds).",
-        "événements" if use_events else "repli hass.data",
+        "événements" if use_events else "inactif (Sentinel illisible)",
         stability_delay,
     )
     return _unsubscribe

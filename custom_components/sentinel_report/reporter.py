@@ -19,6 +19,7 @@ def generate_report(
     include_warnings: bool,
     generated_at: datetime | None = None,
     initializing: bool = False,
+    sentinel_unreadable: bool = False,
 ) -> tuple[str, bool, bool]:
     """Assembler le contenu texte du rapport.
 
@@ -29,6 +30,9 @@ def generate_report(
     `initializing` : True juste après le démarrage de HA. Spook et certains HA Repairs
     créent leurs issues progressivement : le rapport est marqué non définitif et un
     résultat vide n'est jamais présenté comme "tout va bien".
+
+    `sentinel_unreadable` : True quand Sentinel n'émet pas ses événements publics (option
+    fire_events désactivée) : la section Sentinel est alors inconnue, pas vide.
     """
     if generated_at is None:
         generated_at = datetime.now()  # noqa: DTZ005
@@ -67,7 +71,9 @@ def generate_report(
     # ── Section Sentinel ────────────────────────────────────────────────────
     lines.append(f"--- SENTINEL PROBLEMS ({len(sentinel_items)}) ---")
 
-    if not sentinel_items:
+    if not sentinel_items and sentinel_unreadable:
+        lines.append("  ⚠ Sentinel illisible : son option « fire_events » est désactivée (voir Réparations).")
+    elif not sentinel_items:
         lines.append("  ✔ No problems detected.")
     else:
         by_provider: dict[str, list[dict]] = {}
@@ -160,7 +166,9 @@ def generate_report(
     # ── Footer ──────────────────────────────────────────────────────────────
     lines.append("==========================================")
 
-    if grand_total == 0 and not has_resolved and initializing:
+    if grand_total == 0 and not has_resolved and sentinel_unreadable:
+        lines.append("  ⚠ Sentinel illisible — résultat incomplet.")
+    elif grand_total == 0 and not has_resolved and initializing:
         lines.append("  ⏳ Démarrage en cours — résultat non définitif.")
     elif grand_total == 0 and not has_resolved:
         lines.append("  ✔ All clear — no problems detected.")

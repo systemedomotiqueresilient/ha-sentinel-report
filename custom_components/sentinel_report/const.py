@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "sentinel_report"
-VERSION = "0.7.9"
+VERSION = "0.7.10"
 
 # Clés hass.data
 DATA_KEY_SENTINEL = "sentinel_report_sentinel_data"
@@ -11,6 +11,7 @@ DATA_KEY_HA_REPAIRS = "sentinel_report_ha_repairs_data"
 DATA_KEY_STABILITY = "sentinel_report_stability_data"
 DATA_KEY_RESOLVED = "sentinel_report_resolved_data"
 DATA_KEY_LAST_REPORT = "sentinel_report_last_report"  # dernier rapport (texte et compteurs)
+DATA_KEY_SENTINEL_BLIND = "sentinel_report_sentinel_blind"  # raison pour laquelle Sentinel est illisible, ou None
 DATA_KEY_STARTED = "sentinel_report_started_at"  # time.monotonic() de homeassistant_started
 
 # Chemins par défaut

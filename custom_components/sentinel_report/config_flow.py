@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -263,7 +262,6 @@ class SentinelReportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             elif target_error:
                 errors[CONF_ADMIN_NOTIFY_TARGET] = target_error
             else:
-                await self._async_allowlist_path(user_input[CONF_REPORT_PATH])
                 data = {
                     **user_input,
                     CONF_ADMIN_NOTIFY_TARGET: normalize_target(
@@ -278,18 +276,6 @@ class SentinelReportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=_build_schema(hass=self.hass, current=current),
             errors=errors,
         )
-
-    async def _async_allowlist_path(self, path: str) -> None:
-        try:
-            p = Path(path)
-            if p not in self.hass.config.allowlist_external_dirs:
-                self.hass.config.allowlist_external_dirs.add(p)
-                _LOGGER.info("Sentinel Report : '%s' ajouté à allowlist_external_dirs", path)
-        except Exception as exc:  # noqa: BLE001
-            _LOGGER.warning(
-                "Sentinel Report : impossible d'ajouter '%s' à allowlist_external_dirs : %s",
-                path, exc,
-            )
 
     @staticmethod
     @callback
@@ -320,8 +306,6 @@ class SentinelReportOptionsFlow(config_entries.OptionsFlow):
             elif target_error:
                 errors[CONF_ADMIN_NOTIFY_TARGET] = target_error
             else:
-                if user_input.get(CONF_REPORT_PATH) != current.get(CONF_REPORT_PATH):
-                    await self._async_allowlist_path(user_input[CONF_REPORT_PATH])
                 # Le téléphone admin vit dans entry.data (convention commune SDR), les
                 # autres réglages dans entry.options. Champ vidé = non défini (None).
                 options = dict(user_input)
@@ -339,14 +323,3 @@ class SentinelReportOptionsFlow(config_entries.OptionsFlow):
             data_schema=_build_schema(hass=self.hass, current=current),
             errors=errors,
         )
-
-    async def _async_allowlist_path(self, path: str) -> None:
-        try:
-            p = Path(path)
-            if p not in self.hass.config.allowlist_external_dirs:
-                self.hass.config.allowlist_external_dirs.add(p)
-        except Exception as exc:  # noqa: BLE001
-            _LOGGER.warning(
-                "Sentinel Report : impossible d'ajouter '%s' à allowlist_external_dirs : %s",
-                path, exc,
-            )

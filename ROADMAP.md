@@ -31,7 +31,7 @@
 
 - [x] Config flow UI
 - [x] Options flow
-- [x] Enregistrement automatique dans `allowlist_external_dirs`
+- [x] ~~Enregistrement automatique dans `allowlist_external_dirs`~~ — retiré en 0.7.10 (revue du catalogue)
 - [x] Notification HA persistante optionnelle
 - [x] Support double mode : config flow + `configuration.yaml` (fallback)
 - [x] Traductions fr/en

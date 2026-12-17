@@ -23,7 +23,7 @@ jamais le code de Sentinel ou Spook. Tout est regroupé dans un seul
 │  │  collectors/sentinel.py   collectors/spook.py            │   │
 │  │  ┌──────────────────┐    ┌──────────────────┐            │   │
 │  │  │ StabilityWatcher │    │  _collect_issues │            │   │
-│  │  │ _collect_items() │    │  _build_label()  │            │   │
+│  │  │ _on_item_event() │    │  _build_label()  │            │   │
 │  │  └────────┬─────────┘    └────────┬─────────┘            │   │
 │  │           │                       │                      │   │
 │  │  hass.data[DATA_KEY_SENTINEL]  hass.data[DATA_KEY_SPOOK] │   │
@@ -59,8 +59,9 @@ jamais le code de Sentinel ou Spook. Tout est regroupé dans un seul
 - Filtre les états transitoires (`not_loaded`, `setup_in_progress`)
 - Exclut Sentinel Report de ses propres rapports
 - S'abonne à l'événement public `sentinel_item_changed` et appelle le service
-  public `sentinel.check` pour l'état initial (repli : `hass.data["sentinel"]` +
-  signal `sentinel_update`, API non officielle de Sentinel)
+  public `sentinel.check` pour l'état initial. Aucun repli sur les données internes de
+  Sentinel : si `fire_events` est désactivé, une Réparation le signale et le rapport
+  indique que la section Sentinel est illisible
 - **`StabilityWatcher`** : détecte les cycles d'instabilité, déclenche
   la génération automatique après expiration du timer de stabilité
 - Enrichit les items avec les métadonnées de stabilité (cycles, durée)
@@ -92,7 +93,6 @@ jamais le code de Sentinel ou Spook. Tout est regroupé dans un seul
 
 - Config flow initial + options flow
 - Validation : chemin absolu, nom de fichier, délai stabilité (60 → 3600s)
-- Enregistrement automatique dans `allowlist_external_dirs`
 - Menu déroulant `notify.mobile_app_*` pour le smartphone administrateur
 
 ## Flux de données

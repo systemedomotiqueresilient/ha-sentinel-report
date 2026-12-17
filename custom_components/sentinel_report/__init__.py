@@ -9,7 +9,6 @@ import os
 import time
 from collections.abc import Callable
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -52,6 +51,7 @@ from .const import (
     DATA_KEY_LAST_REPORT,
     DATA_KEY_RESOLVED,
     DATA_KEY_SENTINEL,
+    DATA_KEY_SENTINEL_BLIND,
     DATA_KEY_SPOOK,
     DATA_KEY_STABILITY,
     DATA_KEY_STARTED,
@@ -122,16 +122,6 @@ def _validate_report_path(full_path: str) -> bool:
     except OSError as exc:
         _LOGGER.error("Sentinel Report : dossier '%s' inaccessible : %s", directory, exc)
         return False
-
-
-def _ensure_allowlist(hass: HomeAssistant, report_path: str) -> None:
-    try:
-        p = Path(report_path)
-        if p not in hass.config.allowlist_external_dirs:
-            hass.config.allowlist_external_dirs.add(p)
-            _LOGGER.info("Sentinel Report : '%s' ajouté à allowlist_external_dirs", report_path)
-    except Exception as exc:  # noqa: BLE001
-        _LOGGER.warning("Sentinel Report : allowlist impossible : %s", exc)
 
 
 def _is_spook_available(hass: HomeAssistant) -> bool:
@@ -225,7 +215,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     opts = _extract_conf({**_get_defaults_v062(), **conf_raw})
     full_path = os.path.join(opts["report_path"], opts["report_file"])
-    _ensure_allowlist(hass, opts["report_path"])
     await hass.async_add_executor_job(_validate_report_path, full_path)
     hass.data[DOMAIN] = {**opts, "full_path": full_path}
 
@@ -254,7 +243,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     opts = _extract_conf(conf_raw)
     full_path = os.path.join(opts["report_path"], opts["report_file"])
 
-    _ensure_allowlist(hass, opts["report_path"])
     await hass.async_add_executor_job(_validate_report_path, full_path)
 
     hass.data.setdefault(DOMAIN, {})
@@ -317,7 +305,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         await hub.async_unload(hass, entry)
-        for key in (DOMAIN, DATA_KEY_SENTINEL, DATA_KEY_SPOOK, DATA_KEY_HA_REPAIRS,
+        for key in (DOMAIN, DATA_KEY_SENTINEL, DATA_KEY_SENTINEL_BLIND, DATA_KEY_SPOOK, DATA_KEY_HA_REPAIRS,
                     DATA_KEY_STABILITY, DATA_KEY_RESOLVED, DATA_KEY_STARTED,
                     DATA_KEY_LAST_REPORT):
             hass.data.pop(key, None)
@@ -379,6 +367,7 @@ async def _do_generate(
     content, has_problems, has_resolved = generate_report(
         sentinel_items, spook_issues, ha_repairs, resolved_incidents,
         include_warnings, generated_at, _is_initializing(hass),
+        sentinel_unreadable=bool(hass.data.get(DATA_KEY_SENTINEL_BLIND)),
     )
     mask = bool(opts.get("mask_sensitive", DEFAULT_MASK_SENSITIVE))
     if mask:

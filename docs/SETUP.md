@@ -51,7 +51,8 @@ Renseigner :
 - **Smartphone administrateur** : choisir parmi les `notify.mobile_app_*` disponibles
 - Les autres options selon tes préférences
 
-Le dossier sera automatiquement ajouté à `allowlist_external_dirs`.
+Le rapport est écrit directement par l'intégration : aucun réglage de Home Assistant n'est modifié.
+Pour qu'une autre intégration puisse lire ce dossier, ajoutez-le vous-même à `allowlist_external_dirs`.
 
 > **Note** : plus besoin de configurer `configuration.yaml` — tout se fait via l'interface.
 > Le fallback yaml reste supporté pour compatibilité.
