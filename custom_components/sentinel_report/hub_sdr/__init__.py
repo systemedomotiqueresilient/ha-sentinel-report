@@ -1,6 +1,6 @@
 """Hub SDR : socle commun du panneau latéral unifié des intégrations SDR.
 
-HUB_CORE_VERSION = "0.3.0"
+HUB_CORE_VERSION = "0.3.2"
 
 Ce dossier est copié À L'IDENTIQUE dans chaque intégration SDR, sous
 custom_components/<domaine>/hub_sdr/. Une intégration personnalisée ne peut pas
@@ -49,7 +49,7 @@ try:  # Repairs est toujours présent dans HA, mais reste facultatif ici.
 except ImportError:  # pragma: no cover
     from homeassistant.data_entry_flow import FlowHandler as RepairsFlow
 
-HUB_CORE_VERSION: Final = "0.3.0"
+HUB_CORE_VERSION: Final = "0.3.2"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -65,6 +65,7 @@ PANEL_ELEMENT: Final = "hub-sdr-panel"
 STATIC_PREFIX: Final = "/hub_sdr_static"
 SUBSTACK_URL: Final = "https://systemedomotiqueresilient.substack.com"
 GITHUB_URL: Final = "https://github.com/systemedomotiqueresilient"
+SITE_URL: Final = "https://www.systemedomotiqueresilient.fr/"
 # Lien d'installation : ouvre le dépôt dans HACS, ou dans le Marketplace depuis
 # HA 2026.11 (« les boutons faits pour HACS ouvrent le dépôt dans le Marketplace »).
 INSTALL_URL: Final = (
@@ -745,6 +746,7 @@ def _impl_payload(hass: HomeAssistant, is_admin: bool) -> dict[str, Any]:
             "url": HUB_URL,
             "substack_url": SUBSTACK_URL,
             "github_url": GITHUB_URL,
+            "site_url": SITE_URL,
             # Page statique de redirection vers les stores (QR code des Réglages).
             "companion_url": (
                 f"{STATIC_PREFIX}/{owner['domain']}/companion.html" if owner else None

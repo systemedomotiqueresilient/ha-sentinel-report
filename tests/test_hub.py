@@ -1,6 +1,6 @@
 """Branchement de Sentinel Report au Hub SDR (0.7.6).
 
-Le socle hub_sdr/ est copié à l'identique depuis ha-sdr (0.3.0, CHANGELOG_hub_sdr.md) :
+Le socle hub_sdr/ est copié à l'identique depuis ha-sdr (0.3.2, CHANGELOG_hub_sdr.md) :
 les empreintes SHA-256 sont vérifiées ici. Pas de fixture `hass` : des mocks, comme
 les autres tests de ce dépôt.
 """
@@ -24,10 +24,10 @@ from custom_components.sentinel_report.masking import MASK_EMAIL
 
 COMPONENT = Path(hub.__file__).parent
 
-# SHA-256 de hub_sdr 0.3.0 (ha-sdr, b55304c, CHANGELOG_hub_sdr.md).
+# SHA-256 de hub_sdr 0.3.2 (ha-sdr, 75eaf0b, CHANGELOG_hub_sdr.md).
 HUB_SHA256 = {
-    "__init__.py": "57e76ac18bb5913da01bdf6d8ea7c943a27443eea78069e5253e5a8873fbb99e",
-    "www/hub-sdr-panel.js": "76e541bf05d2cb5162ae5d09c26d599e4449c522dea5737c7b166136fdf00d15",
+    "__init__.py": "fe543ccf6551fbc59540707a8b42008dababc542aa591b23ad686ba88632084e",
+    "www/hub-sdr-panel.js": "c0c4cf71517fd0751c3ab3a5ee0764a9c5d9765e203066bc43ad4aac4c2b6d57",
     "www/companion.html": "34a03df7f14f3a1c7012d75d4c8a8857b5bda600e9a925ba615c0478b2f92c8f",
     "www/qrcode-generator.mjs": "ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0",
     "www/grouping_fr.svg": "74a5ad2ea72f034fab66413fbbc14d3c2fa5b440c8b547b45f6f84e7e2e1b121",
@@ -62,10 +62,10 @@ def test_hub_sdr_copy_is_identical(name, sha):
 
 def test_hub_core_version():
     text = (COMPONENT / "hub_sdr" / "__init__.py").read_text(encoding="utf-8")
-    assert 'HUB_CORE_VERSION = "0.3.0"' in text
+    assert 'HUB_CORE_VERSION = "0.3.2"' in text
     assert (COMPONENT / "hub_sdr" / "www" / "hub-sdr-panel.js").read_text(
         encoding="utf-8"
-    ).count("0.3.0") >= 1
+    ).count("0.3.2") >= 1
 
 
 def test_panel_never_uses_inner_html():

@@ -1,7 +1,7 @@
 /*
  * Hub SDR : coquille du panneau latéral unifié des intégrations SDR.
  *
- * HUB_CORE_VERSION = "0.3.0"
+ * HUB_CORE_VERSION = "0.3.2"
  *
  * Copié À L'IDENTIQUE dans chaque intégration (custom_components/<domaine>/hub_sdr/www/).
  * Sans dépendance. Les données ne passent jamais par innerHTML : tout le texte
@@ -17,7 +17,7 @@
  * brique ne dessine ni barre de titre ni bouton de menu.
  */
 
-const HUB_CORE_VERSION = "0.3.0";
+const HUB_CORE_VERSION = "0.3.2";
 const ELEMENT_NAME = "hub-sdr-panel";
 
 const TXT = {
@@ -74,12 +74,15 @@ const TXT = {
     versions: "Versions",
     core: "Socle commun",
     links: "Liens",
+    site: "Le site SDR",
+    siteSub: "Présentation de SDR et pages des intégrations.",
     substack: "Le Substack SDR",
     substackSub: "Articles et fiches des intégrations.",
     sheet: "Fiche de l'intégration",
     project: "Code source",
     issues: "Signaler un problème",
-    reloadBanner: "Une nouvelle version est installée. Rechargez la page (Ctrl+F5).",
+    reloadBanner: "Une nouvelle version est installée. Rechargez la page pour l'utiliser.",
+    reloadButton: "Recharger la page",
     loadError: "Impossible de charger la page de cette intégration.",
     noPage: "Cette intégration n'a pas de page.",
     unknownBrick: "Intégration introuvable ou réservée aux administrateurs.",
@@ -138,12 +141,15 @@ const TXT = {
     versions: "Versions",
     core: "Shared core",
     links: "Links",
+    site: "The SDR website",
+    siteSub: "About SDR and the integration pages.",
     substack: "The SDR Substack",
     substackSub: "Articles and integration sheets.",
     sheet: "Integration sheet",
     project: "Source code",
     issues: "Report an issue",
-    reloadBanner: "A new version is installed. Reload the page (Ctrl+F5).",
+    reloadBanner: "A new version is installed. Reload the page to use it.",
+    reloadButton: "Reload the page",
     loadError: "Unable to load this integration page.",
     noPage: "This integration has no page.",
     unknownBrick: "Integration not found or reserved for administrators.",
@@ -226,7 +232,9 @@ a.link { color: var(--primary-color); text-decoration: none; }
 a.link:hover { text-decoration: underline; }
 label.switch { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px; }
 label.switch input { width: 18px; height: 18px; accent-color: var(--primary-color); }
-.banner { margin: 12px 16px 0; padding: 12px 16px; border-radius: 8px; background: var(--warning-color, #ffa600); color: #000; font-size: 14px; }
+.banner { margin: 12px 16px 0; padding: 12px 16px; border-radius: 8px; background: var(--warning-color, #ffa600); color: #000; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.banner-button { font: inherit; font-weight: 500; padding: 6px 14px; border-radius: 6px; border: 1px solid #000; background: transparent; color: #000; cursor: pointer; }
+.banner-button:hover { background: rgba(0, 0, 0, 0.08); }
 .empty { color: var(--secondary-text-color); padding: 24px 0; }
 `;
 
@@ -263,18 +271,6 @@ function makeSwitch(label) {
   const el = customElements.get("ha-switch") ? document.createElement("ha-switch") : h("input", { type: "checkbox" });
   el.setAttribute("aria-label", label);
   return el;
-}
-
-function reloadOnce(key) {
-  try {
-    const stored = sessionStorage.getItem("hub_sdr_reload");
-    if (stored === key) return false;
-    sessionStorage.setItem("hub_sdr_reload", key);
-  } catch (_err) {
-    return false;
-  }
-  window.location.reload();
-  return true;
 }
 
 class HubSdrPanel extends HTMLElement {
@@ -377,15 +373,15 @@ class HubSdrPanel extends HTMLElement {
 
   _checkVersions() {
     if (!this._data) return;
+    // Jamais de rechargement automatique (revue du catalogue, 2026-12-18) : on signale
+    // seulement, et c'est l'utilisateur qui recharge avec le bouton du bandeau.
     if (this._data.core_version !== HUB_CORE_VERSION) {
-      if (!reloadOnce(`core:${this._data.core_version}`)) this._outdated = true;
+      this._outdated = true;
       return;
     }
     for (const brick of this._data.bricks) {
       const loaded = this._loaded[brick.domain];
-      if (loaded && loaded !== brick.version) {
-        if (!reloadOnce(`${brick.domain}:${brick.version}`)) this._outdated = true;
-      }
+      if (loaded && loaded !== brick.version) this._outdated = true;
     }
   }
 
@@ -443,7 +439,14 @@ class HubSdrPanel extends HTMLElement {
     this._menuButton.hass = this._hass;
     this._menuButton.narrow = this._narrow;
     wrapper.append(h("div", { class: "toolbar" }, [this._menuButton, h("div", { class: "title", text: title })]));
-    if (this._outdated) wrapper.append(h("div", { class: "banner", text: t.reloadBanner }));
+    if (this._outdated) {
+      wrapper.append(
+        h("div", { class: "banner", role: "status" }, [
+          h("span", { text: t.reloadBanner }),
+          h("button", { class: "banner-button", type: "button", text: t.reloadButton, onclick: () => window.location.reload() }),
+        ])
+      );
+    }
 
     const layout = h("div", { class: "layout" });
     wrapper.append(layout);
@@ -726,6 +729,7 @@ class HubSdrPanel extends HTMLElement {
     page.append(versions);
     const links = h("div", { class: "card" }, [h("h2", { text: t.links })]);
     for (const row of [
+      this._link(t.site, t.siteSub, data.hub.site_url),
       this._link(t.substack, t.substackSub, data.hub.substack_url),
       this._link(t.github, t.githubSub, data.hub.github_url),
     ]) {
@@ -762,6 +766,7 @@ class HubSdrPanel extends HTMLElement {
       this._link(t.sheet, null, brick.substack_url),
       this._link(t.project, null, brick.documentation),
       this._link(t.issues, null, brick.documentation ? `${brick.documentation.replace(/\/$/, "")}/issues` : null),
+      this._link(t.site, t.siteSub, data.hub.site_url),
       this._link(t.substack, t.substackSub, data.hub.substack_url),
     ]) {
       if (row) links.append(row);

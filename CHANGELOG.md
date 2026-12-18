@@ -27,6 +27,9 @@ Corrections demandées par la revue du catalogue (hacs/default, PR #15482).
 - Rapport : la section Sentinel indique « Sentinel illisible » au lieu de « No problems
   detected » quand Sentinel n'envoie pas ses événements.
 
+### Corrigé
+- Panneau Hub SDR (hub_sdr 0.3.2) : plus de rechargement automatique de la page quand une nouvelle version est installée ; le bandeau propose un bouton « Recharger la page » et l'utilisateur décide.
+
 ### Modifié
 - README : Spook 5.x et 6.x (6.0.0 vérifié sur l'instance de test).
 
