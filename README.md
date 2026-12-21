@@ -208,7 +208,7 @@ Le sensor `sensor.sentinel_report_problems` expose le nombre total de problèmes
 
 ## Contribuer
 
-Les contributions sont les bienvenues ! Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+Les issues sont bienvenues. Les pull requests seulement après l'accord explicite du mainteneur dans une issue : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Les collecteurs (`collectors/sentinel.py` et `collectors/spook.py`) lisent leurs
 dépendances en lecture seule — le code de GuiPoM/ha-sentinel et de frenck/spook

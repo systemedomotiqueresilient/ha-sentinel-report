@@ -7,6 +7,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## [Non publié]
 
+### Modifié
+- Documentation : CONTRIBUTING.md commun SDR (issues adressées au mainteneur, pull requests seulement après son accord explicite), SECURITY.md à jour (0.7.x, sans mention de `hass.data`), modèles d'issues alignés, section « Contribuer » du README.
+
 ---
 
 ## [0.7.10] - 2026-12-18

@@ -1,25 +1,17 @@
 ---
 name: Feature Request
-about: Suggest an idea for this project.
+about: Describe a need (addressed to the maintainer).
 title: "[FEATURE] : "
 labels: ["enhancement"]
 ---
 
-**Is this related to a problem?**
-E.g. I'd like to receive a notification when the report contains errors...
+**What do you need?**
+Describe the need rather than a fixed technical solution. E.g. I'd like to be warned when the report contains errors...
 
-**Describe the solution you'd like**
-A clear description of what you want to add.
+**Use case**
+When and how would you use it? What do you do today instead?
 
 **Alternatives considered**
-Any other solutions you've thought of.
+Any other ways you have tried or thought of.
 
-**Architecture impact**
-- New collector? (new custom_component)
-- Orchestrator change?
-- Report format change?
-
-**Priority**
-- [ ] Low
-- [ ] Medium
-- [ ] High
+Note: pull requests are only accepted after the maintainer's explicit approval in an issue (see CONTRIBUTING.md).
