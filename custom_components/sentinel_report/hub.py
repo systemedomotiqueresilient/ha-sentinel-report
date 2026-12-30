@@ -143,7 +143,7 @@ def descriptor() -> dict[str, Any]:
         "sections": [],
         "status_command": WS_STATUS,
         "api": "sentinel_report_api v1",
-        "substack_url": "https://systemedomotiqueresilient.substack.com",
+        "substack_url": "https://www.systemedomotiqueresilient.fr/integrations/sentinel-report/",
         "version": VERSION,
         "complements": [
             {

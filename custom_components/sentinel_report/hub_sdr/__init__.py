@@ -1,6 +1,6 @@
 """Hub SDR : socle commun du panneau latéral unifié des intégrations SDR.
 
-HUB_CORE_VERSION = "0.3.2"
+HUB_CORE_VERSION = "0.3.3"
 
 Ce dossier est copié À L'IDENTIQUE dans chaque intégration SDR, sous
 custom_components/<domaine>/hub_sdr/. Une intégration personnalisée ne peut pas
@@ -26,6 +26,7 @@ Fonctionnement (spec « 03 – Spec commune : socle hub_sdr ») :
 
 from __future__ import annotations
 
+from datetime import timedelta
 import logging
 from pathlib import Path
 from typing import Any, Final
@@ -42,6 +43,7 @@ from homeassistant.loader import (
     IntegrationNotLoaded,
     async_get_loaded_integration,
 )
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 try:  # Repairs est toujours présent dans HA, mais reste facultatif ici.
@@ -49,7 +51,7 @@ try:  # Repairs est toujours présent dans HA, mais reste facultatif ici.
 except ImportError:  # pragma: no cover
     from homeassistant.data_entry_flow import FlowHandler as RepairsFlow
 
-HUB_CORE_VERSION: Final = "0.3.2"
+HUB_CORE_VERSION: Final = "0.3.3"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -89,7 +91,17 @@ ATTR_NOTIFY_SERVICE: Final = "notify_service"
 
 _WWW: Final = Path(__file__).parent / "www"
 
-_DEFAULT_SETTINGS: Final = {"grouped": False, "show_in_sidebar": True, "known": []}
+_DEFAULT_SETTINGS: Final = {
+    "grouped": False,
+    "show_in_sidebar": True,
+    "known": [],
+    "star_prompt": {},
+}
+# Invitation à mettre une étoile sur GitHub (0.3.3) : montrée à un administrateur sur la
+# page d'une brique installée depuis au moins STAR_DELAY, jusqu'à ce qu'il clique l'un
+# des deux boutons. Réponse gardée par utilisateur et par brique dans .storage/hub_sdr.
+STAR_DELAY: Final = timedelta(days=7)
+WS_STAR: Final = "hub_sdr/star_prompt"
 
 # Valeurs par défaut des clés d'une brique. Une brique peut avoir été inscrite
 # par une copie PLUS ANCIENNE du socle, qui ne connaît pas les clés ajoutées
@@ -259,6 +271,16 @@ async def _async_load_settings(hass: HomeAssistant) -> None:
         if isinstance(data, dict):
             settings.update({k: v for k, v in data.items() if k in _DEFAULT_SETTINGS})
         settings["known"] = [str(d) for d in settings.get("known") or []]
+        star = settings.get("star_prompt")
+        settings["star_prompt"] = (
+            {
+                str(user): [str(d) for d in domains]
+                for user, domains in star.items()
+                if isinstance(domains, list)
+            }
+            if isinstance(star, dict)
+            else {}
+        )
         hub["settings"] = settings
 
 
@@ -305,6 +327,7 @@ async def async_register_brick(
     await _async_serve_static(hass, domain)
     websocket_api.async_register_command(hass, WS_BRICKS, _ws_bricks, _WS_BRICKS_SCHEMA)
     websocket_api.async_register_command(hass, WS_SETTINGS, _ws_settings, _WS_SETTINGS_SCHEMA)
+    websocket_api.async_register_command(hass, WS_STAR, _ws_star, _WS_STAR_SCHEMA)
 
     brick = hub["bricks"].get(domain)
     if brick is None:
@@ -688,7 +711,28 @@ def _complement_view(
     }
 
 
-def _impl_payload(hass: HomeAssistant, is_admin: bool) -> dict[str, Any]:
+def _star_prompt(
+    hass: HomeAssistant, hub: dict[str, Any], brick: dict[str, Any], user_id: str | None
+) -> dict[str, str] | None:
+    """Invitation « étoile sur GitHub » pour cette brique et cet administrateur, ou None."""
+    if not user_id:
+        return None
+    url = str(brick.get("documentation") or "")
+    if not url.startswith("https://github.com/"):
+        return None
+    answered = (hub["settings"] or {}).get("star_prompt", {}).get(user_id, [])
+    if brick["domain"] in answered:
+        return None
+    entries = hass.config_entries.async_entries(brick["domain"])
+    created = [e.created_at for e in entries if getattr(e, "created_at", None)]
+    if not created or dt_util.utcnow() - min(created) < STAR_DELAY:
+        return None
+    return {"url": url}
+
+
+def _impl_payload(
+    hass: HomeAssistant, is_admin: bool, user_id: str | None = None
+) -> dict[str, Any]:
     hub = _hub(hass)
     lang = _lang(hass)
     owner = _owner(hub)
@@ -730,6 +774,7 @@ def _impl_payload(hass: HomeAssistant, is_admin: bool) -> dict[str, Any]:
         ]
         if is_admin:
             item["admin_targets"] = _admin_targets(hass, brick["domain"])
+        item["star_prompt"] = _star_prompt(hass, hub, brick, user_id) if is_admin else None
         bricks.append(item)
     return {
         "schema": SCHEMA_VERSION,
@@ -766,6 +811,16 @@ async def _impl_set_settings(hass: HomeAssistant, changes: dict[str, Any]) -> No
     (hub["impl"] or _IMPL)["apply"](hass)
 
 
+async def _impl_answer_star(hass: HomeAssistant, user_id: str, domain: str) -> None:
+    """Retient la réponse (l'un ou l'autre bouton) de cet utilisateur pour cette brique."""
+    hub = _hub(hass)
+    await _async_load_settings(hass)
+    answered = hub["settings"]["star_prompt"].setdefault(user_id, [])
+    if domain not in answered:
+        answered.append(domain)
+        await _async_save_settings(hass)
+
+
 _IMPL: Final[dict[str, Any]] = {
     "core_version": HUB_CORE_VERSION,
     "on_register": _impl_on_register,
@@ -775,6 +830,7 @@ _IMPL: Final[dict[str, Any]] = {
     "create_fix_flow": _impl_create_fix_flow,
     "payload": _impl_payload,
     "set_settings": _impl_set_settings,
+    "answer_star": _impl_answer_star,
 }
 
 
@@ -790,12 +846,41 @@ _WS_SETTINGS_SCHEMA: Final = websocket_api.BASE_COMMAND_MESSAGE_SCHEMA.extend(
 )
 
 
+_WS_STAR_SCHEMA: Final = websocket_api.BASE_COMMAND_MESSAGE_SCHEMA.extend(
+    {
+        vol.Required("type"): WS_STAR,
+        vol.Required("domain"): str,
+        vol.Required("answer"): vol.In(["star", "dismiss"]),
+    }
+)
+
+
+def _payload_for(hass: HomeAssistant, impl: dict[str, Any], user: Any) -> dict[str, Any]:
+    is_admin = bool(user.is_admin)
+    if _version_tuple(impl["core_version"]) >= (0, 3, 3):
+        return impl["payload"](hass, is_admin, user.id)
+    return impl["payload"](hass, is_admin)
+
+
 @callback
 def _ws_bricks(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     impl = _hub(hass)["impl"] or _IMPL
-    connection.send_result(msg["id"], impl["payload"](hass, bool(connection.user.is_admin)))
+    connection.send_result(msg["id"], _payload_for(hass, impl, connection.user))
+
+
+@websocket_api.async_response
+async def _ws_star(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    if not connection.user.is_admin:
+        connection.send_error(msg["id"], "unauthorized", "Réservé aux administrateurs")
+        return
+    impl = _hub(hass)["impl"] or _IMPL
+    answer = impl.get("answer_star", _impl_answer_star)
+    await answer(hass, connection.user.id, str(msg["domain"]))
+    connection.send_result(msg["id"], {"answered": True})
 
 
 @websocket_api.async_response
@@ -808,7 +893,7 @@ async def _ws_settings(
     impl = _hub(hass)["impl"] or _IMPL
     changes = {k: v for k, v in msg.items() if k not in ("id", "type")}
     await impl["set_settings"](hass, changes)
-    connection.send_result(msg["id"], impl["payload"](hass, True))
+    connection.send_result(msg["id"], _payload_for(hass, impl, connection.user))
 
 
 __all__: Final[list[str]] = [

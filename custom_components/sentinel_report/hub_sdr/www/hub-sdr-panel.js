@@ -1,7 +1,7 @@
 /*
  * Hub SDR : coquille du panneau latéral unifié des intégrations SDR.
  *
- * HUB_CORE_VERSION = "0.3.2"
+ * HUB_CORE_VERSION = "0.3.3"
  *
  * Copié À L'IDENTIQUE dans chaque intégration (custom_components/<domaine>/hub_sdr/www/).
  * Sans dépendance. Les données ne passent jamais par innerHTML : tout le texte
@@ -17,7 +17,7 @@
  * brique ne dessine ni barre de titre ni bouton de menu.
  */
 
-const HUB_CORE_VERSION = "0.3.2";
+const HUB_CORE_VERSION = "0.3.3";
 const ELEMENT_NAME = "hub-sdr-panel";
 
 const TXT = {
@@ -83,6 +83,9 @@ const TXT = {
     issues: "Signaler un problème",
     reloadBanner: "Une nouvelle version est installée. Rechargez la page pour l'utiliser.",
     reloadButton: "Recharger la page",
+    starText: "Si {title} vous rend service, une étoile sur GitHub aide d'autres personnes à la découvrir.",
+    starButton: "Mettre une étoile sur GitHub",
+    starNo: "Non merci",
     loadError: "Impossible de charger la page de cette intégration.",
     noPage: "Cette intégration n'a pas de page.",
     unknownBrick: "Intégration introuvable ou réservée aux administrateurs.",
@@ -150,6 +153,9 @@ const TXT = {
     issues: "Report an issue",
     reloadBanner: "A new version is installed. Reload the page to use it.",
     reloadButton: "Reload the page",
+    starText: "If {title} is useful to you, a star on GitHub helps other people find it.",
+    starButton: "Star on GitHub",
+    starNo: "No thanks",
     loadError: "Unable to load this integration page.",
     noPage: "This integration has no page.",
     unknownBrick: "Integration not found or reserved for administrators.",
@@ -190,6 +196,16 @@ nav a.active ha-icon { color: var(--primary-color); }
 main { flex: 1; overflow-y: auto; min-width: 0; }
 .page { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; box-sizing: border-box; }
 .brick-host { height: 100%; }
+.brick-wrap { display: flex; flex-direction: column; height: 100%; }
+.brick-wrap > .brick-host { flex: 1; min-height: 0; }
+.star { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 16px 0; padding: 12px 16px; border: 1px solid var(--divider-color); border-radius: 12px; background: var(--card-background-color); color: var(--primary-text-color); font-size: 14px; }
+.star > ha-icon { color: var(--primary-color); flex: none; }
+.star .star-text { flex: 1 1 240px; }
+.star .star-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.star button { font: inherit; text-align: left; padding: 6px 14px; border-radius: 8px; cursor: pointer; background: transparent; color: var(--primary-text-color); border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; }
+.star button.star-yes { border-color: var(--divider-color); }
+.star button:hover { background: var(--secondary-background-color); }
+.star button ha-icon { --mdc-icon-size: 18px; }
 h1 { font-size: 24px; font-weight: 400; margin: 0 0 4px; }
 .sub { color: var(--secondary-text-color); margin: 0 0 24px; font-size: 14px; }
 .card { background: var(--card-background-color); border-radius: var(--ha-card-border-radius, 12px);
@@ -882,7 +898,37 @@ class HubSdrPanel extends HTMLElement {
     const host = h("div", { class: "brick-host" });
     const current = section || brick.sections?.[0]?.id || null;
     this._mountBrick(brick, current, host);
-    return host;
+    const star = this._starPrompt(brick);
+    return star ? h("div", { class: "brick-wrap" }, [star, host]) : host;
+  }
+
+  // Invitation « étoile sur GitHub » (0.3.3) : fournie par le socle pour être identique
+  // dans toutes les briques ; disparaît pour de bon après un clic sur l'un des deux boutons.
+  _starPrompt(brick) {
+    const url = safeUrl(brick.star_prompt?.url);
+    if (!url || !url.startsWith("https://github.com/")) return null;
+    const t = this._t;
+    const box = h("div", { class: "star", role: "note" });
+    const answer = (value) => {
+      if (value === "star") window.open(url, "_blank", "noopener,noreferrer");
+      brick.star_prompt = null;
+      box.remove();
+      this._hass.connection
+        .sendMessagePromise({ type: "hub_sdr/star_prompt", domain: brick.domain, answer: value })
+        .catch(() => {});
+    };
+    box.append(
+      h("ha-icon", { icon: brick.icon || "mdi:star-outline" }),
+      h("span", { class: "star-text", text: t.starText.replace("{title}", brick.title) }),
+      h("span", { class: "star-actions" }, [
+        h("button", { type: "button", class: "star-yes", onclick: () => answer("star") }, [
+          h("ha-icon", { icon: "mdi:star-outline" }),
+          h("span", { text: t.starButton }),
+        ]),
+        h("button", { type: "button", class: "star-no", text: t.starNo, onclick: () => answer("dismiss") }),
+      ])
+    );
+    return box;
   }
 
   async _mountBrick(brick, section, host) {

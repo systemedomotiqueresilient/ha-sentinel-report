@@ -7,14 +7,27 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## [Non publié]
 
+---
+
+## [0.7.11] - 2026-12-30
+
+Remise au propre après l'entrée au catalogue du Marketplace (28 décembre 2026).
+
 ### Modifié
-- Documentation : CONTRIBUTING.md commun SDR (issues adressées au mainteneur, pull requests seulement après son accord explicite), SECURITY.md à jour (0.7.x, sans mention de `hass.data`), modèles d'issues alignés, section « Contribuer » du README.
+- **README en deux fichiers**, selon le modèle commun SDR (templates 1.0.0) : `README.md` en anglais (celui que montrent GitHub et le Marketplace) et `README.fr.md` en français, mêmes titres dans le même ordre. L'installation commence par la recherche dans le Marketplace (HACS avant Home Assistant 2026.11, copie manuelle en dernier) ; la ligne Statut indique l'entrée au catalogue ; liens vers la fiche du site.
+- `hub_sdr` 0.3.3 (copie identique à ha-sdr) : invitation discrète à mettre une étoile sur GitHub, proposée aux administrateurs après sept jours d'installation, qui disparaît pour de bon après un clic.
+- Brique Hub SDR : le lien « fiche de l'intégration » pointe vers la fiche du site SDR.
+- ROADMAP selon le modèle commun, sans rubrique « Fait » (l'historique est ici).
+- Documentation : CONTRIBUTING.md commun SDR (issues adressées au mainteneur, pull requests seulement après son accord explicite), SECURITY.md à jour (0.7.x, sans mention de `hass.data`), modèles d'issues alignés.
+
+### Tests
+- Les marqueurs `ha-marketplace:exclude` et les titres des deux README sont contrôlés ; empreintes de `hub_sdr` 0.3.3.
 
 ---
 
 ## [0.7.10] - 2026-12-18
 
-Corrections demandées par la revue du catalogue (hacs/default, PR #15482).
+Corrections demandées par la revue du catalogue de Home Assistant.
 
 ### Supprimé
 - Ajout du dossier du rapport à `allowlist_external_dirs` : l'intégration écrit ses fichiers
